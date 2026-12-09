@@ -6,9 +6,14 @@ vi.mock("@/lib/monitoring/server", () => ({ reportServerError: (...a: unknown[])
 const after = vi.fn((fn: () => unknown) => fn());
 vi.mock("next/server", () => ({ after: (fn: () => unknown) => after(fn) }));
 
+// Pin the live site's address: the module deliberately never pings from localhost.
+vi.mock("@/lib/site", () => ({
+  siteConfig: { url: "https://coffeenme.example" },
+  absoluteUrl: (path = "") => `https://coffeenme.example${path}`,
+}));
+
 const { submitToIndexNow, notifyIndexNow, indexNowKey } = await import("@/lib/seo/indexnow");
 const { GET } = await import("@/app/indexnow-key.txt/route");
-const { absoluteUrl, siteConfig } = await import("@/lib/site");
 
 const KEY = "a1b2c3d4e5f6a7b8c9d0";
 const fetchMock = vi.fn();
@@ -34,10 +39,10 @@ describe("submitToIndexNow", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://api.indexnow.org/indexnow");
     expect(JSON.parse(init.body)).toEqual({
-      host: new URL(siteConfig.url).host,
+      host: "coffeenme.example",
       key: KEY,
-      keyLocation: absoluteUrl("/indexnow-key.txt"),
-      urlList: [absoluteUrl("/"), absoluteUrl("/article/a")],
+      keyLocation: "https://coffeenme.example/indexnow-key.txt",
+      urlList: ["https://coffeenme.example/", "https://coffeenme.example/article/a"],
     });
   });
 
