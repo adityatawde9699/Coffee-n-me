@@ -1,3 +1,5 @@
+import { absoluteUrl, siteConfig } from "@/lib/site";
+
 /**
  * Serialize structured data for a <script type="application/ld+json"> tag.
  *
@@ -16,4 +18,40 @@ export function toJsonLd(data: unknown): string {
     .join("\\u2028")
     .split(PARAGRAPH_SEPARATOR)
     .join("\\u2029");
+}
+
+/** Stable ids so the WebSite, its publisher and articles reference one entity each. */
+export const WEBSITE_ID = `${absoluteUrl("/")}#website`;
+export const AUTHOR_ID = `${absoluteUrl("/about")}#author`;
+
+/** Square raster logo; Google wants a crawlable image, not an inline SVG. */
+export const LOGO_URL = absoluteUrl("/apple-icon.png");
+
+/** The site owner, referenced as author and publisher. */
+export function personJsonLd() {
+  return {
+    "@type": "Person",
+    "@id": AUTHOR_ID,
+    name: siteConfig.author.name,
+    url: absoluteUrl("/about"),
+    sameAs: [...siteConfig.author.sameAs],
+  };
+}
+
+/**
+ * The WebSite entity. `name` and `alternateName` are what search engines use
+ * for the site name shown in results and for matching searches of the brand.
+ */
+export function websiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": WEBSITE_ID,
+    name: siteConfig.name,
+    alternateName: [...siteConfig.alternateNames],
+    url: absoluteUrl("/"),
+    description: siteConfig.description,
+    inLanguage: "en",
+    publisher: personJsonLd(),
+  };
 }

@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { Metadata } from "next";
+import { siteConfig } from "@/lib/site";
+import { personJsonLd, toJsonLd, WEBSITE_ID } from "@/lib/seo/json-ld";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "About Coffee'n me — a calm space for reading and writing.",
+  description:
+    "Coffee'n me (also written Coffee n me or coffeenme) is Aditya Tawde's blog about coffee, local AI and building software.",
 };
 
 const values = [
@@ -13,7 +16,7 @@ const values = [
   },
   {
     title: "Honest writing",
-    desc: "We write what we actually think, not what the algorithm wants to hear.",
+    desc: "I write what I actually think and what I've actually tried, not what the algorithm wants to hear.",
   },
   {
     title: "Built with care",
@@ -24,6 +27,18 @@ const values = [
 export default function AboutPage() {
   return (
     <div className="prose-container pb-8 pt-14 sm:pt-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: toJsonLd({
+            "@context": "https://schema.org",
+            "@type": "AboutPage",
+            name: `About ${siteConfig.name}`,
+            isPartOf: { "@id": WEBSITE_ID },
+            mainEntity: personJsonLd(),
+          }),
+        }}
+      />
       <header className="mb-10">
         <h1 className="enter mb-6 text-[40px] leading-[1.08] tracking-[-0.02em] sm:text-5xl">
           About Coffee&apos;n me
@@ -38,12 +53,18 @@ export default function AboutPage() {
 
       <div className="article-body">
         <p>
-          Great writing deserves to be read unhurriedly, the way you&apos;d enjoy a good cup of coffee. No
-          algorithmic noise, no infinite scroll — just thoughtful stories for curious minds.
+          Coffee&apos;n me (you may have seen it written Coffee n me, or coffeenme) is the blog of{" "}
+          <a href={siteConfig.author.sameAs[0]}>{siteConfig.author.name}</a>, a developer who builds local-first
+          software and drinks a lot of coffee while doing it.
         </p>
         <p>
-          This publication sits where technology, culture and everyday life meet. We write essays that ask
-          bigger questions, explore ideas that don&apos;t fit into a post, and share stories worth your time.
+          It covers two things. Coffee: how to brew a better cup at home, which beans to start with, and the
+          mistakes worth avoiding. And software: local AI, agents, and the open-source projects I build, such
+          as Sonara, Cognate and Amadeus, written up with what worked, what didn&apos;t, and the numbers.
+        </p>
+        <p>
+          Great writing deserves to be read unhurriedly, the way you&apos;d enjoy a good cup of coffee. No
+          algorithmic noise, no infinite scroll, just stories worth your time.
         </p>
       </div>
 

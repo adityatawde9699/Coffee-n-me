@@ -4,6 +4,7 @@ import { PostGrid } from "@/components/article/PostGrid";
 import { NewsletterForm } from "@/components/home/NewsletterForm";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { toJsonLd, websiteJsonLd } from "@/lib/seo/json-ld";
 
 export const revalidate = 300;
 
@@ -15,6 +16,9 @@ export default async function HomePage() {
 
   return (
     <div>
+      {/* Site name and its other spellings, for search results and brand searches */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(websiteJsonLd()) }} />
+
       {/* Hero: type on the plain ground; the featured story is the visual */}
       <section className="page-wrap pb-14 pt-16 sm:pb-20 sm:pt-24">
         <div className="max-w-[46rem]">
@@ -25,7 +29,8 @@ export default async function HomePage() {
             className="enter mb-10 max-w-[36rem] text-lg leading-relaxed text-secondary-text sm:text-xl"
             style={{ ["--d" as string]: "60ms" }}
           >
-            A calm reading space for the curious mind. Pour a cup, settle in, and read something worth your time.
+            Coffee&apos;n me is a slow blog about brewing better coffee, local AI and building software. Pour a
+            cup, settle in, and read something worth your time.
           </p>
           <div className="enter flex flex-wrap items-center gap-3" style={{ ["--d" as string]: "120ms" }}>
             <Link href="/archive" className="btn btn-primary">

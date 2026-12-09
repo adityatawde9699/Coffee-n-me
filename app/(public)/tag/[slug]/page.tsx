@@ -3,7 +3,7 @@ import { PostGrid } from "@/components/article/PostGrid";
 import { PageHeader, EmptyState } from "@/components/layout/PageHeader";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { absoluteUrl } from "@/lib/site";
+import { absoluteUrl, MIN_TAG_POSTS_TO_INDEX } from "@/lib/site";
 
 interface TagPageProps {
   params: Promise<{ slug: string }>;
@@ -11,12 +11,13 @@ interface TagPageProps {
 
 export async function generateMetadata({ params }: TagPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const tag = await getTagBySlug(slug);
+  const [tag, posts] = await Promise.all([getTagBySlug(slug), getPostsByTag(slug)]);
   const name = tag?.name ?? slug;
   return {
     title: name,
     description: `Stories tagged ${name} on Coffee'n me.`,
     alternates: { canonical: absoluteUrl(`/tag/${slug}`) },
+    ...(posts.length < MIN_TAG_POSTS_TO_INDEX && { robots: { index: false, follow: true } }),
   };
 }
 
