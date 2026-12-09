@@ -96,6 +96,8 @@ npm run dev                 # http://localhost:3000
 - [ ] `AUTH_GOOGLE_ID` (`.apps.googleusercontent.com`) / `AUTH_GOOGLE_SECRET` — real, callback registered
 - [ ] `CLOUDINARY_*` + `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` set and matching
 - [ ] `RESEND_API_KEY` + `NEWSLETTER_FROM` set (see "Newsletter" below); without them signups are paused
+- [ ] Optional: `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` / `NEXT_PUBLIC_BING_SITE_VERIFICATION` (Search Console / Bing ownership tags)
+- [ ] Optional: `INDEXNOW_KEY` (8–128 letters, digits or dashes, e.g. `openssl rand -hex 16`) so publishing a story pings Bing through IndexNow; the key is served at `/indexnow-key.txt`
 - [ ] `prisma migrate deploy` run against production DB
 - [ ] First admin promoted: set a user's `role` to `ADMIN` (`npx prisma studio`)
 - [ ] `GET /api/health` returns `200 {"status":"ok"}`
