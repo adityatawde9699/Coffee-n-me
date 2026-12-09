@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { AlertTriangle, RotateCw } from "lucide-react";
+import { RotateCw } from "lucide-react";
 import { reportError } from "@/lib/monitoring";
 
 export default function DashboardError({
@@ -17,32 +17,21 @@ export default function DashboardError({
   }, [error]);
 
   return (
-    <div className="flex min-h-[60vh] items-center justify-center px-4">
-      <div className="text-center max-w-md">
-        <AlertTriangle className="w-12 h-12 text-destructive/70 mx-auto mb-6" />
-        <h1 className="text-2xl font-heading font-bold tracking-tight mb-3">
-          Something went wrong
-        </h1>
-        <p className="text-muted-foreground font-serif italic mb-8">
-          {error.message === "Unauthorized"
-            ? "You don't have permission to do that."
-            : "We couldn't load this part of your dashboard."}
-        </p>
-        <div className="flex items-center justify-center gap-4">
-          <button
-            onClick={reset}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-primary text-primary-foreground font-heading font-medium text-sm hover:opacity-90 transition-all"
-          >
-            <RotateCw className="w-4 h-4" />
-            Retry
-          </button>
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md border text-muted-foreground font-heading font-medium text-sm hover:text-foreground transition-all"
-          >
-            Dashboard home
-          </Link>
-        </div>
+    <div className="max-w-md pt-10">
+      <h1 className="mb-3 font-heading text-[32px] leading-tight">Something went wrong</h1>
+      <p className="mb-8 text-secondary-text">
+        {error.message === "Unauthorized"
+          ? "You don't have permission to do that."
+          : "This part of your dashboard didn't load. Try again in a moment."}
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={reset} className="btn btn-primary btn-sm">
+          <RotateCw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          Try again
+        </button>
+        <Link href="/dashboard" className="btn btn-quiet btn-sm">
+          Back to overview
+        </Link>
       </div>
     </div>
   );

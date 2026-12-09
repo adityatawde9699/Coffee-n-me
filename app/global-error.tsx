@@ -27,8 +27,8 @@ export default function GlobalError({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#120d0a",
-          color: "#f0e6d8",
+          background: "#161513",
+          color: "#efe9de",
           margin: 0,
           padding: "1rem",
         }}
@@ -44,11 +44,11 @@ export default function GlobalError({
             onClick={reset}
             style={{
               padding: "0.6rem 1.25rem",
-              borderRadius: 999,
+              borderRadius: 10,
               border: "none",
-              background: "#c8915a",
+              background: "#d8a067",
               color: "#1a1209",
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: "pointer",
             }}
           >

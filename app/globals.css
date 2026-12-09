@@ -2,29 +2,54 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Coffee'n me — a café table late in the evening.
+ * One warm, near-neutral ramp for every surface and all text; caramel
+ * (from the wordmark's coffee bean) is the only accent, kept for links,
+ * the main action and the current item.
+ */
 @layer base {
   :root {
-    /* Late-night café — deep espresso, warm caramel glow. The only theme. */
-    --background: 24 25% 6%;
-    --foreground: 36 35% 92%;
-    --card: 24 22% 9%;
-    --card-foreground: 36 35% 92%;
-    --popover: 24 22% 9%;
-    --popover-foreground: 36 35% 92%;
-    --primary: 30 60% 62%;
-    --primary-foreground: 24 30% 8%;
-    --secondary: 24 18% 14%;
-    --secondary-foreground: 36 35% 92%;
-    --muted: 24 18% 14%;
-    --muted-foreground: 32 18% 65%;
-    --accent: 26 24% 17%;
-    --accent-foreground: 36 35% 92%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 60 9.1% 97.8%;
-    --border: 25 18% 16%;
-    --input: 25 18% 16%;
-    --ring: 30 60% 62%;
-    --radius: 0.5rem;
+    /* Surfaces: deepest → raised */
+    --background: 40 8% 8%; /* #161513 page */
+    --deep: 40 9% 6.5%; /* #12110f footer, wells */
+    --card: 30 8% 10%; /* #1c1a18 */
+    --raised: 36 7% 14%; /* #262421 inputs, active rows */
+
+    /* Text: three roles only */
+    --foreground: 39 39% 90%; /* #efe9de primary */
+    --secondary-text: 37 9% 63%; /* #aaa398 secondary */
+    --muted-foreground: 38 6% 54%; /* #8f897f meta, captions (≥4.5:1 on page) */
+
+    /* Accent: caramel */
+    --primary: 30 58% 62%; /* #d8a067 */
+    --primary-foreground: 30 30% 9%;
+
+    /* shadcn roles, mapped onto the ramp */
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --secondary: var(--raised);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--raised);
+    --accent: var(--raised);
+    --accent-foreground: var(--foreground);
+    --destructive: 358 75% 59%; /* #e5484d */
+    --destructive-foreground: 0 0% 100%;
+    --positive: 151 50% 53%; /* #4cc38a */
+
+    /* Hairlines: primary text at ~8% over the page */
+    --border: 36 6% 17%;
+    --input: 36 6% 19%;
+    --ring: 30 58% 62%;
+
+    --radius: 0.625rem; /* 10px controls; cards use rounded-xl/2xl */
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --dur-fast: 150ms;
+    --dur-enter: 420ms;
+
+    color-scheme: dark;
   }
 }
 
@@ -33,10 +58,23 @@
     @apply border-border;
   }
 
+  html {
+    background-color: hsl(var(--background));
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    @apply bg-background text-foreground antialiased selection:bg-primary selection:text-primary-foreground;
+    @apply bg-background text-foreground antialiased;
     font-size: 18px;
-    line-height: 1.8;
+    line-height: 1.7;
+    font-feature-settings: "kern", "liga";
+    text-rendering: optimizeLegibility;
+    caret-color: hsl(var(--primary));
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.3);
+    color: hsl(var(--foreground));
   }
 
   h1,
@@ -45,14 +83,33 @@
   h4,
   h5,
   h6 {
-    @apply font-heading tracking-tight;
+    @apply font-heading font-medium text-balance;
+    font-optical-sizing: auto;
+    /* A single unbreakable word must wrap, not widen the page. */
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   /* Visible keyboard focus for every interactive element */
   :focus-visible {
     outline: 2px solid hsl(var(--ring));
-    outline-offset: 2px;
-    border-radius: 3px;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* Scrollbar in the ramp instead of the browser default */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--raised)) transparent;
+  }
+
+  /* Figures line up wherever we print numbers */
+  time,
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -62,199 +119,249 @@
     @apply sr-only;
   }
   .skip-link:focus {
-    @apply not-sr-only fixed left-4 top-4 z-[100] rounded-md bg-primary px-4 py-2 text-sm font-heading font-medium text-primary-foreground shadow-lg;
+    @apply not-sr-only fixed left-4 top-4 z-[100] rounded-lg bg-foreground px-4 py-2 font-sans text-sm font-medium text-background;
+  }
+
+  .prose-container {
+    /* Fixed width (not ch) so header and body share one left edge
+       whatever their font size; ~66 characters of 20px body text */
+    @apply mx-auto w-full px-5 md:px-0;
+    max-width: 42rem;
+  }
+
+  /* Page frame: one content width and one set of side edges everywhere */
+  .page-wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  /* A plain raised surface with a hairline — the only card style */
+  .surface {
+    @apply rounded-2xl border border-border bg-card;
+  }
+
+  /* Buttons: one primary, one quiet. Hover steps the surface, press scales. */
+  .btn {
+    @apply inline-flex h-11 select-none items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-5 font-sans text-[15px] font-medium leading-none;
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+  .btn-sm {
+    @apply h-9 px-4 text-sm;
+  }
+  .btn-primary {
+    @apply bg-primary text-primary-foreground;
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.18);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: hsl(30 58% 68%);
+  }
+  .btn-quiet {
+    @apply border border-border bg-transparent text-foreground;
+  }
+  .btn-quiet:hover:not(:disabled) {
+    @apply border-foreground/20 bg-raised;
+  }
+
+  /* Text input in the ramp */
+  .field {
+    @apply h-11 w-full rounded-[10px] border border-input bg-raised px-4 font-sans text-[15px] text-foreground placeholder:text-muted-foreground;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+  .field:hover {
+    @apply border-foreground/20;
+  }
+  .field:focus {
+    @apply border-primary/60 outline-none;
+  }
+
+  /* Small meta line: author, date, reading time */
+  .meta {
+    @apply font-sans text-[13px] leading-5 text-muted-foreground;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Category / tag as quiet text, never a glowing pill */
+  .kicker-link {
+    @apply font-sans text-[13px] font-medium text-primary;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .kicker-link:hover {
+    @apply text-foreground;
+  }
+
+  /* Text links that draw their underline on hover */
+  .link {
+    @apply text-foreground underline decoration-foreground/25 underline-offset-[5px];
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .link:hover {
+    @apply decoration-primary;
+  }
+
+  .nav-link {
+    @apply font-sans text-[15px] text-secondary-text;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .nav-link:hover,
+  .nav-link[aria-current="page"] {
+    @apply text-foreground;
+  }
+
+  /* Section header: a heading and an optional quiet link, on one baseline */
+  .section-head {
+    @apply mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-border pb-4;
+  }
+  .section-head h2 {
+    @apply shrink-0 text-2xl leading-tight sm:text-[28px];
   }
 }
 
+/*
+ * The reading column. Everything the Tiptap editor can produce, set in the
+ * reading face at a 68ch measure with real contrast.
+ */
 @layer components {
-  .prose-container {
-    @apply mx-auto w-full px-4 md:px-0;
-    max-width: 72ch;
+  .article-body {
+    overflow-wrap: anywhere;
+    @apply font-serif text-[19px] leading-[1.75] text-foreground/90 sm:text-[20px];
   }
-
-  /* Slow ambient glow used to keep public pages feeling alive */
-  .ambient-orb {
-    @apply pointer-events-none absolute rounded-full blur-3xl opacity-60;
-    animation: ambient-drift 14s ease-in-out infinite;
+  .article-body > * + * {
+    margin-top: 1.4em;
   }
-
-  /* Frosted-glass card */
-  .glass-card {
-    @apply bg-card/70 backdrop-blur-md border border-border/60 shadow-lg shadow-black/[0.03] dark:shadow-black/20;
+  .article-body h2,
+  .article-body h3,
+  .article-body h4 {
+    @apply font-heading font-medium text-foreground;
+    line-height: 1.2;
+    margin-top: 2.2em;
   }
-
-  /* Animated warm gradient text */
-  .gradient-text {
-    background: linear-gradient(
-      120deg,
-      hsl(25 65% 45%),
-      hsl(33 80% 58%),
-      hsl(18 55% 40%),
-      hsl(33 80% 58%)
-    );
-    background-size: 300% 300%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: gradient-shift 8s ease-in-out infinite;
+  .article-body h2 {
+    font-size: 1.55em;
+    letter-spacing: -0.01em;
   }
-
-  .dark .gradient-text {
-    background-image: linear-gradient(
-      120deg,
-      hsl(33 75% 65%),
-      hsl(40 85% 75%),
-      hsl(25 60% 55%),
-      hsl(40 85% 75%)
-    );
-    background-size: 300% 300%;
-    -webkit-background-clip: text;
-    background-clip: text;
+  .article-body h3 {
+    font-size: 1.25em;
   }
-
-  /* Lift cards gently on hover */
-  .card-hover {
-    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5 hover:border-primary/20;
+  .article-body h4 {
+    font-size: 1.05em;
   }
-
-  /* Gradient top border accent */
-  .warm-divider {
-    height: 2px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      hsl(var(--primary) / 0.5),
-      hsl(33 80% 58% / 0.5),
-      transparent
-    );
+  /* Sectioned documents (privacy, terms) */
+  .article-body section {
+    margin-top: 2.6em;
+  }
+  .article-body section > * + * {
+    margin-top: 1em;
+  }
+  .article-body section > h2:first-child {
+    margin-top: 0;
+  }
+  .article-body h2 + *,
+  .article-body h3 + *,
+  .article-body h4 + * {
+    margin-top: 0.75em;
+  }
+  .article-body a {
+    @apply text-foreground underline decoration-primary/50 underline-offset-[5px];
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .article-body a:hover {
+    @apply text-primary decoration-primary;
+  }
+  .article-body strong {
+    @apply font-semibold text-foreground;
+  }
+  .article-body ul,
+  .article-body ol {
+    padding-left: 1.25em;
+  }
+  .article-body ul {
+    list-style: disc;
+  }
+  .article-body ol {
+    list-style: decimal;
+  }
+  .article-body li + li {
+    margin-top: 0.4em;
+  }
+  .article-body li::marker {
+    color: hsl(var(--muted-foreground));
+  }
+  .article-body blockquote {
+    @apply font-heading text-foreground;
+    font-size: 1.3em;
+    line-height: 1.4;
+    font-style: italic;
+    padding-left: 1em;
+    border-left: 1px solid hsl(var(--primary) / 0.6);
+  }
+  .article-body hr {
+    @apply mx-auto border-0;
+    margin-block: 3em;
+    height: 1px;
+    width: 4rem;
+    background: hsl(var(--border));
+  }
+  .article-body img {
+    @apply rounded-xl;
+    margin-block: 2em;
+  }
+  .article-body :not(pre) > code {
+    @apply rounded-md bg-raised px-1.5 py-0.5 font-mono text-[0.85em] text-foreground;
+  }
+  .article-body pre {
+    @apply overflow-x-auto rounded-xl border border-border bg-deep p-5 font-mono text-[15px] leading-relaxed;
+  }
+  .article-body table {
+    @apply w-full font-sans text-base;
+    font-variant-numeric: tabular-nums;
+  }
+  .article-body th,
+  .article-body td {
+    @apply border-b border-border px-3 py-2 text-left;
+  }
+  .article-body th {
+    @apply font-medium text-foreground;
   }
 }
 
 @layer utilities {
-  .animate-fade-in {
-    animation: fade-in 0.7s ease-out both;
-  }
-
-  .animate-fade-in-up {
-    animation: fade-in-up 0.7s ease-out both;
-  }
-
-  .animate-float {
-    animation: float 4s ease-in-out infinite;
-  }
-
-  .animate-pulse-soft {
-    animation: pulse-soft 4s ease-in-out infinite;
-  }
-
-  .animate-ambient-drift {
-    animation: ambient-drift 14s ease-in-out infinite;
-  }
-
-  /* Cascade entrance for grid children — held paused until the grid's
-     .reveal-group wrapper scrolls into view (see components/ui/InView.tsx),
-     so the animation actually plays instead of finishing off-screen. */
-  .stagger-children > * {
-    animation: fade-in-up 0.6s ease-out both paused;
-  }
-  .reveal-group.in-view .stagger-children > *,
-  .stagger-children.in-view > * {
-    animation-play-state: running;
-  }
-  .stagger-children > *:nth-child(1) { animation-delay: 0ms; }
-  .stagger-children > *:nth-child(2) { animation-delay: 80ms; }
-  .stagger-children > *:nth-child(3) { animation-delay: 160ms; }
-  .stagger-children > *:nth-child(4) { animation-delay: 240ms; }
-  .stagger-children > *:nth-child(5) { animation-delay: 320ms; }
-  .stagger-children > *:nth-child(6) { animation-delay: 400ms; }
-  .stagger-children > *:nth-child(n + 7) { animation-delay: 480ms; }
-
-  /* Generic scroll reveal for single blocks (see components/ui/InView.tsx) */
-  .reveal-group:not(.stagger-children) {
-    opacity: 0;
-    transform: translateY(16px);
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-  }
-  .reveal-group.in-view:not(.stagger-children) {
-    opacity: 1;
-    transform: translateY(0);
+  /* The one load entrance: a short fade and rise. Delay with --d. */
+  .enter {
+    animation: enter var(--dur-enter) var(--ease-out) both;
+    animation-delay: var(--d, 0ms);
   }
 }
 
-@keyframes fade-in {
+@keyframes enter {
   from {
     opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fade-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-@keyframes pulse-soft {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.6;
-  }
-}
-
-@keyframes gradient-shift {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-@keyframes ambient-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(0, -18px, 0) scale(1.05);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in,
-  .animate-fade-in-up,
-  .animate-float,
-  .animate-pulse-soft,
-  .animate-ambient-drift,
-  .stagger-children > *,
-  .gradient-text {
+  .enter {
     animation: none;
   }
-
-  .reveal-group:not(.stagger-children) {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

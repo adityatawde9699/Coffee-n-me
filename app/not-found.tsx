@@ -1,36 +1,29 @@
 import Link from "next/link";
-import { Coffee, ArrowLeft } from "lucide-react";
+import { PublicFooter } from "@/components/layout/PublicFooter";
+import { PublicNav } from "@/components/layout/PublicNav";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="text-center max-w-md">
-        <Coffee className="w-14 h-14 text-primary/40 mx-auto mb-6 animate-float" />
-        <p className="text-sm font-heading font-semibold uppercase tracking-widest text-primary mb-3">
-          404 — Not found
-        </p>
-        <h1 className="text-3xl md:text-4xl font-heading font-bold tracking-tight mb-4">
+    <div className="flex min-h-screen flex-col">
+      <PublicNav />
+      <main id="main-content" className="page-wrap flex-1 pb-12 pt-20 sm:pt-28">
+        <p className="meta mb-4">404</p>
+        <h1 className="mb-4 max-w-xl text-[40px] leading-[1.08] tracking-[-0.02em] sm:text-5xl">
           This cup is empty
         </h1>
-        <p className="text-muted-foreground font-serif italic mb-8 leading-relaxed">
-          The page you&apos;re looking for has been finished, moved, or never brewed.
+        <p className="mb-10 max-w-md text-lg text-secondary-text">
+          The page you&apos;re looking for has been moved, finished, or never brewed.
         </p>
-        <div className="flex items-center justify-center gap-4">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-primary-foreground font-heading font-medium text-sm hover:opacity-90 transition-all duration-300"
-          >
-            <ArrowLeft className="w-4 h-4" />
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/" className="btn btn-primary">
             Back home
           </Link>
-          <Link
-            href="/archive"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-border/50 text-muted-foreground font-heading font-medium text-sm hover:text-foreground hover:border-foreground/20 transition-all duration-300"
-          >
+          <Link href="/archive" className="btn btn-quiet">
             Browse stories
           </Link>
         </div>
-      </div>
+      </main>
+      <PublicFooter />
     </div>
   );
 }

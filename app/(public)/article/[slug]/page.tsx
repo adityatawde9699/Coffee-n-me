@@ -2,14 +2,13 @@ import { getPostBySlug, getRelatedPosts } from "@/lib/db/queries/post";
 import { notFound } from "next/navigation";
 import { format } from "date-fns";
 import { ReadingProgressCup } from "@/components/article/ReadingProgressCup";
-import { ArticleCard } from "@/components/article/ArticleCard";
-import { InView } from "@/components/ui/InView";
+import { PostGrid } from "@/components/article/PostGrid";
 import { ArticleJsonLd } from "@/components/seo/ArticleJsonLd";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { sanitizeArticleHtml } from "@/lib/sanitize";
 import { absoluteUrl } from "@/lib/site";
 import Link from "next/link";
-import { Clock } from "lucide-react";
+import Image from "next/image";
 import { Metadata } from "next";
 
 interface ArticlePageProps {
@@ -89,90 +88,118 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         ]}
       />
       <ReadingProgressCup />
-      <article className="pb-20">
-        <header className="py-20 bg-muted/20 border-b mb-16">
-          <div className="prose-container">
-            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-muted-foreground mb-6 animate-fade-in">
-              {post.category && (
-                <Link href={`/category/${post.category.slug}`} className="hover:text-primary transition-colors">
+      <article className="pb-8">
+        <header className="prose-container pb-12 pt-14 sm:pt-20">
+          <div className="meta enter mb-6 flex flex-wrap items-center gap-2">
+            {post.category && (
+              <>
+                <Link href={`/category/${post.category.slug}`} className="kicker-link">
                   {post.category.name}
                 </Link>
-              )}
-              {post.category && <span>•</span>}
-              <span>{post.publishedAt ? format(post.publishedAt, "MMMM d, yyyy") : "Draft"}</span>
-            </div>
-
-            <h1 className="text-4xl md:text-6xl font-heading tracking-tight mb-8 leading-tight animate-fade-in-up">
-              {post.title}
-            </h1>
-
-            {post.excerpt && (
-              <p
-                className="text-xl md:text-2xl text-muted-foreground font-serif italic mb-10 leading-relaxed animate-fade-in-up"
-                style={{ animationDelay: "120ms" }}
-              >
-                {post.excerpt}
-              </p>
+                <span aria-hidden="true">·</span>
+              </>
             )}
+            {post.publishedAt ? (
+              <time dateTime={post.publishedAt.toISOString()}>{format(post.publishedAt, "MMMM d, yyyy")}</time>
+            ) : (
+              <span>Draft</span>
+            )}
+            {!!post.readingTime && post.readingTime > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{post.readingTime} min read</span>
+              </>
+            )}
+          </div>
 
-            <div
-              className="flex items-center justify-between py-6 border-t border-b animate-fade-in-up"
-              style={{ animationDelay: "220ms" }}
+          <h1
+            className="enter mb-6 text-[38px] leading-[1.08] tracking-[-0.02em] sm:text-5xl md:text-[56px]"
+            style={{ ["--d" as string]: "60ms" }}
+          >
+            {post.title}
+          </h1>
+
+          {post.excerpt && (
+            <p
+              className="enter mb-10 text-xl leading-relaxed text-secondary-text md:text-[22px]"
+              style={{ ["--d" as string]: "120ms" }}
             >
-              <div className="flex items-center gap-3">
-                <div className="flex flex-col">
-                  <span className="font-medium">{post.author.name}</span>
-                  <span className="text-sm text-muted-foreground italic">Author</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Clock className="w-4 h-4" />
-                <span>{post.readingTime ?? 0} min read</span>
-              </div>
+              {post.excerpt}
+            </p>
+          )}
+
+          <div className="enter flex items-center gap-3 border-t border-border pt-6" style={{ ["--d" as string]: "160ms" }}>
+            {post.author.image ? (
+              <Image
+                src={post.author.image}
+                alt=""
+                width={40}
+                height={40}
+                className="h-10 w-10 rounded-full bg-raised object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="grid h-10 w-10 place-items-center rounded-full bg-raised font-heading text-lg text-secondary-text"
+              >
+                {(post.author.name ?? "?").charAt(0)}
+              </span>
+            )}
+            <div className="flex flex-col font-sans leading-tight">
+              <Link href={`/author/${post.author.id}`} className="text-[15px] font-medium text-foreground hover:text-primary transition-colors duration-150 ease-out">
+                {post.author.name}
+              </Link>
+              <span className="meta">Author</span>
             </div>
           </div>
         </header>
 
+        {post.mainImage && (
+          <figure className="enter mx-auto mb-14 w-full max-w-5xl px-5 sm:px-8" style={{ ["--d" as string]: "200ms" }}>
+            <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-card">
+              <Image
+                src={post.mainImage}
+                alt=""
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 1024px"
+                className="object-cover"
+              />
+              <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/[0.06]" />
+            </div>
+          </figure>
+        )}
+
         <div
-          className="prose-container font-serif text-lg md:text-xl leading-relaxed space-y-8 animate-fade-in-up"
-          style={{ animationDelay: "300ms" }}
-        >
-          <div
-            dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(post.content) }}
-            className="prose prose-neutral prose-lg max-w-none dark:prose-invert"
-          />
-        </div>
+          dangerouslySetInnerHTML={{ __html: sanitizeArticleHtml(post.content) }}
+          className="prose-container article-body"
+        />
 
         {post.tags.length > 0 && (
-          <footer className="prose-container mt-20 pt-10 border-t">
-            <div className="flex flex-wrap gap-2">
+          <footer className="prose-container mt-16 border-t border-border pt-8">
+            <h2 className="sr-only">Tags</h2>
+            <ul className="flex flex-wrap gap-2">
               {post.tags.map((tag) => (
-                <Link
-                  key={tag.id}
-                  href={`/tag/${tag.slug}`}
-                  className="px-3 py-1 bg-muted hover:bg-muted/80 text-sm rounded-full transition-colors"
-                >
-                  #{tag.name}
-                </Link>
+                <li key={tag.id}>
+                  <Link
+                    href={`/tag/${tag.slug}`}
+                    className="inline-flex h-8 items-center rounded-md border border-border px-3 font-sans text-sm text-secondary-text transition-colors duration-150 ease-out hover:border-foreground/20 hover:text-foreground"
+                  >
+                    {tag.name}
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </footer>
         )}
       </article>
 
       {relatedPosts.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-10 pb-20">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-8 h-[2px] bg-primary rounded-full" />
-            <h2 className="text-xl font-heading font-semibold uppercase tracking-wider">
-              Related stories
-            </h2>
+        <section aria-labelledby="related-heading" className="page-wrap mt-24">
+          <div className="section-head">
+            <h2 id="related-heading">Keep reading</h2>
           </div>
-          <InView className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children">
-            {relatedPosts.map((related) => (
-              <ArticleCard key={related.id} post={related} />
-            ))}
-          </InView>
+          <PostGrid posts={relatedPosts} />
         </section>
       )}
     </>

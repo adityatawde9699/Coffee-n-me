@@ -45,68 +45,69 @@ export default async function PostsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-heading tracking-tight mb-2">My Stories</h1>
-          <p className="text-muted-foreground font-serif italic">
+          <h1 className="mb-1 font-heading text-[32px] leading-tight">My posts</h1>
+        <p className="text-secondary-text">
             Manage your drafts and published articles.
           </p>
         </div>
         <form action={handleCreate}>
           <Button type="submit">
-            <Plus className="w-4 h-4 mr-2" />
-            New Story
+            <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            New post
           </Button>
         </form>
       </div>
 
-      <div className="border rounded-xl overflow-hidden bg-muted/10">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-muted/50 border-b">
+      <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <table className="w-full text-left text-sm tabular">
+          <thead className="border-b border-border">
             <tr>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-xs">Title</th>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-xs">Status</th>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-xs">Category</th>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-xs">Updated</th>
-              <th className="px-6 py-4 text-right"></th>
+              <th className="h-10 px-5 text-[13px] font-medium text-muted-foreground">Title</th>
+              <th className="h-10 px-5 text-[13px] font-medium text-muted-foreground">Status</th>
+              <th className="h-10 px-5 text-[13px] font-medium text-muted-foreground">Category</th>
+              <th className="h-10 px-5 text-[13px] font-medium text-muted-foreground">Updated</th>
+              <th className="h-10 px-5 text-right"></th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-border">
             {posts.map((post) => (
-              <tr key={post.id} className="hover:bg-muted/5 transition-colors">
-                <td className="px-6 py-4">
-                  <div className="font-medium text-base mb-1">{post.title}</div>
-                  <div className="text-muted-foreground text-xs font-mono">{post.slug}</div>
+              <tr key={post.id} className="transition-colors duration-150 ease-out hover:bg-raised/40">
+                <td className="px-5 py-3">
+                  <div className="mb-0.5 text-[15px] font-medium text-foreground">{post.title}</div>
+                  <div className="font-mono text-xs text-muted-foreground">{post.slug}</div>
                 </td>
-                <td className="px-6 py-4">
-                  <span className={cn(
-                    "px-2.5 py-0.5 rounded-full text-xs font-medium",
-                    post.published 
-                      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-                      : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-                  )}>
+                <td className="px-5 py-3">
+                  <span className="inline-flex items-center gap-2 text-[13px] text-secondary-text">
+                    <span
+                      aria-hidden="true"
+                      className={cn("h-1.5 w-1.5 rounded-full", post.published ? "bg-positive" : "bg-muted-foreground")}
+                    />
                     {post.published ? "Published" : "Draft"}
                   </span>
                 </td>
-                <td className="px-6 py-4 text-muted-foreground">
+                <td className="px-5 py-3 text-muted-foreground">
                   {post.category?.name || "Uncategorized"}
                 </td>
-                <td className="px-6 py-4 text-muted-foreground">
+                <td className="px-5 py-3 text-muted-foreground">
                   {format(post.updatedAt, "MMM d, yyyy")}
                 </td>
-                <td className="px-6 py-4 text-right">
+                <td className="px-5 py-3 text-right">
                   <div className="flex items-center justify-end gap-1">
                     <Link
                       href={post.published ? `/article/${post.slug}` : `/dashboard/editor/${post.id}`}
-                      className={buttonVariants({ variant: "ghost", size: "sm" })}
+                      aria-label={post.published ? `View ${post.title}` : `Preview ${post.title}`}
+                      className={buttonVariants({ variant: "ghost", size: "icon" })}
                     >
-                      <Eye className="w-4 h-4" />
+                      <Eye className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     </Link>
                     <Link
                       href={`/dashboard/editor/${post.id}`}
-                      className={buttonVariants({ variant: "ghost", size: "sm" })}
+                      aria-label={`Edit ${post.title}`}
+                      className={buttonVariants({ variant: "ghost", size: "icon" })}
                     >
-                      <Edit2 className="w-4 h-4" />
+                      <Edit2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     </Link>
                     <form action={handleDelete}>
                       <input type="hidden" name="id" value={post.id} />
@@ -120,8 +121,8 @@ export default async function PostsPage() {
         </table>
         
         {posts.length === 0 && (
-          <div className="py-20 text-center">
-            <p className="text-muted-foreground italic font-serif text-lg">
+          <div className="px-5 py-12">
+            <p className="text-muted-foreground">
               You haven&apos;t started any stories yet.
             </p>
           </div>

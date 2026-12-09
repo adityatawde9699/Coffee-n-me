@@ -1,9 +1,7 @@
 import { getPostsByCategory } from "@/lib/db/queries/post";
 import { getCategoryBySlug } from "@/lib/db/queries/category";
-import { ArticleCard } from "@/components/article/ArticleCard";
-import { InView } from "@/components/ui/InView";
-import { Coffee, ArrowLeft } from "lucide-react";
-import Link from "next/link";
+import { PostGrid } from "@/components/article/PostGrid";
+import { PageHeader, EmptyState } from "@/components/layout/PageHeader";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { absoluteUrl } from "@/lib/site";
@@ -26,7 +24,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const displayName = KNOWN_CATEGORIES[slug] ?? slug;
   return {
     title: displayName,
-    description: `Explore ${displayName} stories on Coffee'n me.`,
+    description: `${displayName} stories on Coffee'n me.`,
     alternates: { canonical: absoluteUrl(`/category/${slug}`) },
   };
 }
@@ -59,56 +57,21 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const posts = await getPostsByCategory(slug);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
-      {/* Back link */}
-      <Link
-        href="/archive"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors duration-300 mb-10 group"
-      >
-        <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform duration-300" />
-        All stories
-      </Link>
+    <div className="page-wrap">
+      <PageHeader
+        back={{ href: "/category", label: "Categories" }}
+        title={displayName}
+        description={`${posts.length} ${posts.length === 1 ? "story" : "stories"} filed under ${displayName}.`}
+      />
 
-      {/* Header */}
-      <header className="mb-16 animate-fade-in">
-        <div className="flex items-center gap-2 text-sm font-heading font-medium text-primary mb-4">
-          <Coffee className="w-4 h-4" />
-          <span className="tracking-widest uppercase">Category</span>
-        </div>
-        <h1 className="text-4xl md:text-5xl font-heading font-bold tracking-tight mb-4">
-          {displayName}
-        </h1>
-        <p className="text-muted-foreground font-serif italic text-lg max-w-xl">
-          Exploring ideas, stories, and insights in {displayName}.
-        </p>
-        <div className="warm-divider mt-8" />
-      </header>
-
-      {/* Posts grid */}
       {posts.length > 0 ? (
-        <InView className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children">
-          {posts.map((post) => (
-            <ArticleCard key={post.id} post={post} />
-          ))}
-        </InView>
+        <PostGrid posts={posts} />
       ) : (
-        <div className="py-32 text-center">
-          <div className="inline-flex flex-col items-center gap-4">
-            <Coffee className="w-12 h-12 text-primary/40 animate-float" />
-            <p className="text-muted-foreground italic font-serif text-lg">
-              No articles in {displayName} yet.
-            </p>
-            <p className="text-sm text-muted-foreground/60">
-              Check back soon for fresh content.
-            </p>
-            <Link
-              href="/archive"
-              className="mt-2 text-sm font-heading text-primary hover:underline"
-            >
-              Browse all stories →
-            </Link>
-          </div>
-        </div>
+        <EmptyState
+          title={`Nothing in ${displayName} yet`}
+          body="Check back soon."
+          action={{ href: "/archive", label: "Browse all stories" }}
+        />
       )}
     </div>
   );

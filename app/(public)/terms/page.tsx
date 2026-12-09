@@ -1,4 +1,3 @@
-import { Scale } from "lucide-react";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -8,29 +7,20 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-20">
-      <header className="mb-16 animate-fade-in">
-        <div className="flex items-center gap-2 text-sm font-heading font-medium text-primary mb-4">
-          <Scale className="w-4 h-4" />
-          <span className="tracking-widest uppercase">The Ground Rules</span>
-        </div>
-        <h1 className="text-4xl md:text-5xl font-heading font-bold tracking-tight mb-6">
-          Terms of Service
-        </h1>
-        <div className="warm-divider mb-8" />
-        <p className="text-sm text-muted-foreground font-heading">
-          Last updated: June 2026
-        </p>
+    <div className="prose-container pb-8 pt-14 sm:pt-20">
+      <header className="mb-10">
+        <h1 className="enter mb-4 text-[40px] leading-[1.08] tracking-[-0.02em] sm:text-5xl">Terms of Service</h1>
+        <p className="meta">Last updated: June 2026</p>
       </header>
 
-      <div className="prose prose-neutral dark:prose-invert max-w-none font-serif text-lg leading-relaxed animate-fade-in-up space-y-8">
-        <p className="text-xl text-muted-foreground italic leading-relaxed">
+      <div className="article-body">
+        <p className="text-xl leading-relaxed text-secondary-text md:text-[22px]">
           Coffee&apos;n me is a calm place to read and write. These terms exist to keep
           it that way.
         </p>
 
-        <section className="space-y-3">
-          <h2 className="text-2xl font-heading font-bold tracking-tight">Your account</h2>
+        <section>
+          <h2>Your account</h2>
           <p>
             You sign in through GitHub or Google and are responsible for activity under
             your account. You must be old enough to hold an account with those providers
@@ -38,8 +28,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-3">
-          <h2 className="text-2xl font-heading font-bold tracking-tight">Your writing</h2>
+        <section>
+          <h2>Your writing</h2>
           <p>
             You own everything you publish here. By posting, you grant Coffee&apos;n me a
             license to display and distribute your work on the platform — nothing more.
@@ -52,8 +42,8 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-3">
-          <h2 className="text-2xl font-heading font-bold tracking-tight">The service</h2>
+        <section>
+          <h2>The service</h2>
           <p>
             We work hard to keep the site available and your work safe, but the service
             is provided &quot;as is&quot; without warranties. We may update features over
@@ -62,11 +52,11 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <section className="space-y-3">
-          <h2 className="text-2xl font-heading font-bold tracking-tight">Questions</h2>
+        <section>
+          <h2>Questions</h2>
           <p>
             Anything unclear? Reach out via our{" "}
-            <a href="/contact" className="text-primary underline-offset-4 hover:underline">contact page</a> —
+            <a href="/contact" >contact page</a> —
             we&apos;re happy to talk it through over a virtual coffee.
           </p>
         </section>

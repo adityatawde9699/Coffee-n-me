@@ -14,15 +14,15 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-heading tracking-tight mb-2">Site Settings</h1>
-        <p className="text-muted-foreground font-serif italic">
+        <h1 className="mb-1 font-heading text-[32px] leading-tight">Site settings</h1>
+        <p className="text-secondary-text">
           Configuration overview for Coffee&apos;n me.
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading">Your account</CardTitle>
+          <CardTitle className="font-heading text-lg">Your account</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           <Row label="Name" value={session.user.name ?? "—"} />
@@ -33,7 +33,7 @@ export default async function SettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="font-heading">Site</CardTitle>
+          <CardTitle className="font-heading text-lg">Site</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           <Row label="Public URL" value={siteUrl} />
@@ -52,7 +52,7 @@ export default async function SettingsPage() {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between border-b border-border/30 py-2 last:border-0">
+    <div className="flex items-center justify-between border-b border-border py-2 last:border-0">
       <span className="text-muted-foreground">{label}</span>
       <span className="font-medium">{value}</span>
     </div>

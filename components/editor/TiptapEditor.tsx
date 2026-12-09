@@ -44,7 +44,7 @@ export function TiptapEditor({ content, onChange }: TiptapEditorProps) {
     editorProps: {
       attributes: {
         class:
-          "prose prose-neutral prose-lg dark:prose-invert focus:outline-none max-w-none font-serif min-h-[50vh]",
+          "article-body focus:outline-none min-h-[50vh]",
       },
     },
     onUpdate: ({ editor }) => {
