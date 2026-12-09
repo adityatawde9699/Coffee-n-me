@@ -1,14 +1,14 @@
 import { getPublishedPosts } from "@/lib/db/queries/post";
 import { getCategories } from "@/lib/db/queries/category";
-import { ArticleCard } from "@/components/article/ArticleCard";
-import { InView } from "@/components/ui/InView";
+import { PostGrid } from "@/components/article/PostGrid";
+import { PageHeader, EmptyState } from "@/components/layout/PageHeader";
 import Link from "next/link";
-import { Coffee, Filter, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Archive",
-  description: "Browse all articles on Coffee'n me — essays, technology, culture and more.",
+  description: "Every story published on Coffee'n me, newest first.",
 };
 
 // Reads `page` from searchParams → rendered dynamically, but the underlying
@@ -30,110 +30,61 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
   ]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
-      {/* Header */}
-      <header className="mb-16 animate-fade-in">
-        <div className="flex items-center gap-2 text-sm font-heading font-medium text-primary mb-4">
-          <Coffee className="w-4 h-4" />
-          <span className="tracking-widest uppercase">All Stories</span>
-        </div>
-        <h1 className="text-4xl md:text-5xl font-heading font-bold tracking-tight mb-4">
-          The Archive
-        </h1>
-        <p className="text-muted-foreground font-serif italic text-lg max-w-xl">
-          Every cup we&apos;ve ever brewed. Explore the full collection of stories.
-        </p>
-      </header>
-
-      {/* Category filter pills */}
-      {categories.length > 0 && (
-        <div className="flex items-center gap-3 flex-wrap mb-12 animate-fade-in-up">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mr-1">
-            <Filter className="w-3.5 h-3.5" />
-            <span className="font-heading uppercase tracking-wider">Filter</span>
-          </div>
-          <Link
-            href="/archive"
-            className="px-4 py-1.5 rounded-full text-sm font-heading font-medium bg-primary text-primary-foreground transition-all duration-300"
-          >
-            All
-          </Link>
-          {categories.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/category/${cat.slug}`}
-              className="px-4 py-1.5 rounded-full text-sm font-heading font-medium glass-card hover:border-primary/30 hover:text-primary transition-all duration-300"
-            >
-              {cat.name}
+    <div className="page-wrap">
+      <PageHeader
+        title="Archive"
+        description="Every story published here, newest first."
+      >
+        {categories.length > 0 && (
+          <nav aria-label="Filter by category" className="-ml-3 flex flex-wrap items-center gap-1">
+            <Link href="/archive" aria-current="page" className="inline-flex h-9 items-center rounded-lg px-3 font-sans text-sm transition-colors duration-150 ease-out bg-raised text-foreground">
+              All
             </Link>
-          ))}
-        </div>
-      )}
+            {categories.map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/category/${cat.slug}`}
+                className="inline-flex h-9 items-center rounded-lg px-3 font-sans text-sm transition-colors duration-150 ease-out text-secondary-text hover:bg-raised hover:text-foreground"
+              >
+                {cat.name}
+              </Link>
+            ))}
+          </nav>
+        )}
+      </PageHeader>
 
-      {/* Posts grid */}
       {posts.length > 0 ? (
         <>
-          <InView className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children">
-            {posts.map((post) => (
-              <ArticleCard key={post.id} post={post} />
-            ))}
-          </InView>
+          <PostGrid posts={posts} />
 
           {totalPages > 1 && (
-            <nav
-              className="mt-16 flex items-center justify-center gap-4"
-              aria-label="Pagination"
-            >
+            <nav className="mt-20 flex items-center justify-between border-t border-border pt-6" aria-label="Pagination">
               {page > 1 ? (
-                <Link
-                  href={`/archive?page=${page - 1}`}
-                  rel="prev"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full glass-card text-sm font-heading hover:text-primary hover:border-primary/30 transition-all duration-300"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Previous
+                <Link href={`/archive?page=${page - 1}`} rel="prev" className="btn btn-quiet btn-sm">
+                  <ChevronLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  Newer
                 </Link>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border/30 text-sm font-heading text-muted-foreground/40">
-                  <ChevronLeft className="w-4 h-4" />
-                  Previous
-                </span>
+                <span />
               )}
 
-              <span className="text-sm text-muted-foreground" aria-current="page">
+              <span className="meta">
                 Page {page} of {totalPages}
               </span>
 
               {page < totalPages ? (
-                <Link
-                  href={`/archive?page=${page + 1}`}
-                  rel="next"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full glass-card text-sm font-heading hover:text-primary hover:border-primary/30 transition-all duration-300"
-                >
-                  Next
-                  <ChevronRight className="w-4 h-4" />
+                <Link href={`/archive?page=${page + 1}`} rel="next" className="btn btn-quiet btn-sm">
+                  Older
+                  <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border/30 text-sm font-heading text-muted-foreground/40">
-                  Next
-                  <ChevronRight className="w-4 h-4" />
-                </span>
+                <span />
               )}
             </nav>
           )}
         </>
       ) : (
-        <div className="py-32 text-center">
-          <div className="inline-flex flex-col items-center gap-4">
-            <Coffee className="w-12 h-12 text-primary/40 animate-float" />
-            <p className="text-muted-foreground italic font-serif text-lg">
-              Brewing new stories...
-            </p>
-            <p className="text-sm text-muted-foreground/60">
-              Check back soon for fresh content.
-            </p>
-          </div>
-        </div>
+        <EmptyState title="No stories published yet" body="Check back soon for the first one." />
       )}
     </div>
   );

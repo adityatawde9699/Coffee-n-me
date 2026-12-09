@@ -250,15 +250,15 @@ export function EditorInterface({ post }: EditorInterfaceProps) {
           </Link>
           <div className="flex flex-col">
             <span className="text-sm font-medium">Editor</span>
-            <span className="text-xs text-muted-foreground italic">
+            <span className="text-[13px] text-muted-foreground">
               {published ? "Published" : "Draft"}
-              {featured && " · ⭐ Featured"}
+              {featured && " · Featured"}
             </span>
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {statusMsg && (
-            <span className="text-xs text-muted-foreground italic">{statusMsg}</span>
+            <span className="text-[13px] text-muted-foreground">{statusMsg}</span>
           )}
           <Button variant="outline" size="sm" onClick={handleSave} disabled={isPending}>
             {isPending ? (
@@ -266,7 +266,7 @@ export function EditorInterface({ post }: EditorInterfaceProps) {
             ) : (
               <Save className="w-4 h-4 mr-2" />
             )}
-            Save Draft
+            Save draft
           </Button>
           {published ? (
             <Button variant="outline" size="sm" onClick={handleUnpublish} disabled={isPending}>
@@ -288,8 +288,8 @@ export function EditorInterface({ post }: EditorInterfaceProps) {
           <Input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Story Title"
-            className="text-4xl md:text-5xl font-heading tracking-tight border-none focus-visible:ring-0 px-0 h-auto py-0 bg-transparent placeholder:text-muted-foreground/30"
+            placeholder="Title"
+            className="text-4xl md:text-5xl font-heading tracking-tight border-none focus-visible:ring-0 px-0 h-auto py-0 bg-transparent dark:bg-transparent placeholder:text-muted-foreground/50"
           />
           <TiptapEditor content={content} onChange={setContent} />
         </div>
@@ -298,7 +298,7 @@ export function EditorInterface({ post }: EditorInterfaceProps) {
         <aside className="lg:col-span-1 space-y-6">
           {/* Slug */}
           <div className="p-5 bg-muted/20 rounded-xl border space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="font-sans text-[13px] font-medium text-foreground">
               URL
             </h3>
             <div className="space-y-2">
@@ -314,7 +314,7 @@ export function EditorInterface({ post }: EditorInterfaceProps) {
 
           {/* Excerpt */}
           <div className="p-5 bg-muted/20 rounded-xl border space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="font-sans text-[13px] font-medium text-foreground">
               Excerpt
             </h3>
             <Textarea
@@ -328,7 +328,7 @@ export function EditorInterface({ post }: EditorInterfaceProps) {
 
           {/* Category */}
           <div className="p-5 bg-muted/20 rounded-xl border space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="font-sans text-[13px] font-medium text-foreground">
               Category
             </h3>
             <select
@@ -349,7 +349,7 @@ export function EditorInterface({ post }: EditorInterfaceProps) {
           {/* Tags */}
           {tags.length > 0 && (
             <div className="p-5 bg-muted/20 rounded-xl border space-y-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="font-sans text-[13px] font-medium text-foreground">
                 Tags
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -374,8 +374,8 @@ export function EditorInterface({ post }: EditorInterfaceProps) {
 
           {/* Cover image */}
           <div className="p-5 bg-muted/20 rounded-xl border space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Cover Image
+            <h3 className="font-sans text-[13px] font-medium text-foreground">
+              Cover image
             </h3>
             {mainImage && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -421,7 +421,7 @@ export function EditorInterface({ post }: EditorInterfaceProps) {
           {/* Admin-only controls */}
           {isAdmin && (
             <div className="p-5 bg-muted/20 rounded-xl border space-y-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h3 className="font-sans text-[13px] font-medium text-foreground">
                 Admin
               </h3>
               <button
@@ -440,14 +440,14 @@ export function EditorInterface({ post }: EditorInterfaceProps) {
                 ) : (
                   <Star className="w-4 h-4" />
                 )}
-                {featured ? "Remove from Featured" : "Set as Featured"}
+                {featured ? "Remove from featured" : "Feature on home page"}
               </button>
             </div>
           )}
 
           {/* Danger zone */}
           <div className="p-5 bg-destructive/5 rounded-xl border border-destructive/20 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-destructive/70">
+            <h3 className="font-sans text-[13px] font-medium text-destructive">
               Danger Zone
             </h3>
             <button

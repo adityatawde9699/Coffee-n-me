@@ -4,6 +4,9 @@ import { auth } from "@/lib/auth/auth";
 import prisma from "@/lib/db/prisma";
 import { slugify } from "@/lib/utils/slug";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { z } from "zod";
+
+const roleSchema = z.enum(["READER", "WRITER", "ADMIN"]);
 
 async function requireAdmin() {
   const session = await auth();
@@ -45,12 +48,15 @@ export async function updateUserRole(
 ) {
   const session = await requireAdmin();
 
+  const parsedRole = roleSchema.safeParse(role);
+  if (!parsedRole.success) throw new Error("Unknown role");
+
   // Guard against an admin demoting themselves and locking everyone out.
-  if (session.user.id === userId && role !== "ADMIN") {
+  if (session.user.id === userId && parsedRole.data !== "ADMIN") {
     throw new Error("You cannot change your own admin role");
   }
 
-  await prisma.user.update({ where: { id: userId }, data: { role } });
+  await prisma.user.update({ where: { id: userId }, data: { role: parsedRole.data } });
   revalidateTag("users");
   revalidatePath("/dashboard/users");
 }

@@ -1,24 +1,33 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Source_Serif_4 } from "next/font/google";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
+// Interface text (nav, meta, buttons)
 const inter = Inter({
-  variable: "--font-heading",
+  variable: "--font-sans",
   subsets: ["latin"],
   display: "swap",
 });
 
+// Reading face and headlines; the opsz axis gives display cuts at large sizes
 const sourceSerif = Source_Serif_4({
-  variable: "--font-body",
+  variable: "--font-serif",
   subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  themeColor: "#161513",
+  colorScheme: "dark",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: "Coffee'n me | A calm reading experience",
+    default: "Coffee'n me — stories and essays to read slowly",
     template: "%s | Coffee'n me",
   },
   description: siteConfig.description,
@@ -53,14 +62,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark scroll-smooth">
-      <head>
-        {/* Scroll-reveal (see components/ui/InView.tsx) needs JS to add
-            `.in-view`; without it, keep the content visible. */}
-        <noscript>
-          <style>{`.stagger-children > * { animation: none !important; } .reveal-group:not(.stagger-children) { opacity: 1 !important; transform: none !important; }`}</style>
-        </noscript>
-      </head>
+    <html lang="en" className="dark">
       <body
         className={`${inter.variable} ${sourceSerif.variable} font-serif antialiased`}
       >

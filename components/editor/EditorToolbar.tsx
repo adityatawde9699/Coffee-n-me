@@ -112,7 +112,7 @@ export function EditorToolbar({ editor }: EditorToolbarProps) {
   };
 
   return (
-    <div className="sticky top-[68px] z-10 -mx-1 mb-3 rounded-lg border bg-background/95 px-1 py-1 backdrop-blur">
+    <div className="sticky top-[68px] z-10 -mx-1 mb-3 rounded-lg border border-border bg-background/95 px-1 py-1 backdrop-blur">
       <div className="flex flex-wrap items-center gap-0.5">
         <ToolbarButton label="Bold" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
           <Bold className="h-4 w-4" />

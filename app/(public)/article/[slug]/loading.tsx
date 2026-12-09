@@ -1,27 +1,19 @@
 export default function ArticleLoading() {
   return (
-    <div className="pb-20" role="status" aria-label="Loading article">
-      <header className="py-20 bg-muted/20 border-b mb-16">
-        <div className="prose-container">
-          <div className="h-4 w-40 rounded bg-muted animate-pulse mb-6" />
-          <div className="space-y-3 mb-8">
-            <div className="h-12 w-full rounded bg-muted animate-pulse" />
-            <div className="h-12 w-3/4 rounded bg-muted animate-pulse" />
-          </div>
-          <div className="h-6 w-2/3 rounded bg-muted animate-pulse mb-10" />
-          <div className="flex items-center justify-between py-6 border-t border-b">
-            <div className="h-4 w-32 rounded bg-muted animate-pulse" />
-            <div className="h-4 w-24 rounded bg-muted animate-pulse" />
-          </div>
+    <div role="status" aria-label="Loading article">
+      <div className="prose-container pb-12 pt-14 sm:pt-20" aria-hidden="true">
+        <div className="mb-6 h-4 w-48 rounded bg-card" />
+        <div className="mb-3 h-12 w-full rounded-lg bg-raised" />
+        <div className="mb-8 h-12 w-3/4 rounded-lg bg-raised" />
+        <div className="mb-10 h-6 w-2/3 rounded bg-card" />
+        <div className="flex items-center gap-3 border-t border-border pt-6">
+          <div className="h-10 w-10 rounded-full bg-raised" />
+          <div className="h-4 w-32 rounded bg-card" />
         </div>
-      </header>
-      <div className="prose-container space-y-4">
+      </div>
+      <div className="prose-container space-y-4" aria-hidden="true">
         {Array.from({ length: 8 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-4 rounded bg-muted animate-pulse"
-            style={{ width: `${90 - (i % 3) * 12}%` }}
-          />
+          <div key={i} className="h-4 rounded bg-card" style={{ width: `${90 - (i % 3) * 12}%` }} />
         ))}
       </div>
     </div>

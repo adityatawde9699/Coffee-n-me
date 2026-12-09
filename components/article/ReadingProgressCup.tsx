@@ -7,7 +7,7 @@ const CUP_TOP = 10;
 const CUP_BOTTOM = 21;
 
 /**
- * Signature reading-progress indicator: a thin gradient line across the top
+ * Signature reading-progress indicator: a thin caramel line across the top
  * (functional, expected UX) plus a small floating coffee cup that fills as
  * you read and reveals steam once you've reached the end — doubling as a
  * back-to-top button. Ties the "brewing" theme directly to the act of
@@ -38,17 +38,11 @@ export function ReadingProgressCup() {
 
   return (
     <>
-      <div
-        className="fixed top-0 left-0 w-full h-1 z-[60] bg-transparent pointer-events-none"
-        aria-hidden="true"
-      >
+      {/* Scales instead of animating width, so it stays on the compositor */}
+      <div className="pointer-events-none fixed left-0 top-0 z-[60] h-0.5 w-full" aria-hidden="true">
         <div
-          className="h-full transition-[width] duration-150 ease-out"
-          style={{
-            width: `${progress * 100}%`,
-            background:
-              "linear-gradient(90deg, hsl(var(--primary)), hsl(33 80% 58%))",
-          }}
+          className="h-full w-full origin-left bg-primary"
+          style={{ transform: `scaleX(${progress})` }}
         />
       </div>
 
@@ -56,10 +50,10 @@ export function ReadingProgressCup() {
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         aria-label={`Back to top — ${Math.round(progress * 100)}% read`}
-        className={`fixed bottom-6 right-6 z-50 grid place-items-center w-12 h-12 rounded-full glass-card shadow-lg shadow-black/[0.06] dark:shadow-black/30 transition-all duration-500 hover:border-primary/30 ${
-          visible
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-4 pointer-events-none"
+        tabIndex={visible ? 0 : -1}
+        aria-hidden={!visible}
+        className={`fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full border border-border bg-card shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition-[opacity,transform,border-color] duration-300 ease-out hover:border-foreground/20 active:scale-[0.97] ${
+          visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"
         }`}
       >
         <svg viewBox="0 0 32 32" className="w-6 h-6" role="img" aria-hidden="true">
@@ -77,7 +71,7 @@ export function ReadingProgressCup() {
             height={Math.max(0, CUP_BOTTOM - fillY + 2)}
             fill="hsl(var(--primary))"
             clipPath="url(#cup-interior-clip)"
-            className="transition-all duration-150 ease-out"
+            className="transition-[y,height] duration-150 ease-out"
           />
 
           {/* Cup + handle outline */}
@@ -101,9 +95,7 @@ export function ReadingProgressCup() {
             stroke="currentColor"
             strokeWidth="1.2"
             strokeLinecap="round"
-            className={`text-primary transition-opacity duration-700 ${
-              done ? "opacity-70 animate-float" : "opacity-0"
-            }`}
+            className={`text-primary transition-opacity duration-500 ease-out ${done ? "opacity-80" : "opacity-0"}`}
           >
             <path d="M13 11 Q11.4 8.4 13 5.8" />
             <path d="M17 11 Q15.4 7.8 17 5.2" />

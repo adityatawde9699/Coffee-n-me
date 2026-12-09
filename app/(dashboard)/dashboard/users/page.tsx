@@ -36,51 +36,51 @@ export default async function UsersPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-heading tracking-tight mb-2">Users</h1>
-        <p className="text-muted-foreground font-serif italic">
+        <h1 className="mb-1 font-heading text-[32px] leading-tight">Users</h1>
+        <p className="text-secondary-text">
           Manage roles and access. Promote readers to writers to let them publish.
         </p>
       </div>
 
-      <div className="border rounded-xl overflow-hidden bg-muted/10">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-muted/50 border-b">
+      <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <table className="w-full text-left text-sm tabular">
+          <thead className="border-b border-border">
             <tr>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-xs">User</th>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-xs">Posts</th>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-xs">Joined</th>
-              <th className="px-6 py-4 font-semibold uppercase tracking-wider text-xs">Role</th>
+              <th className="h-10 px-5 text-[13px] font-medium text-muted-foreground">User</th>
+              <th className="h-10 px-5 text-[13px] font-medium text-muted-foreground">Posts</th>
+              <th className="h-10 px-5 text-[13px] font-medium text-muted-foreground">Joined</th>
+              <th className="h-10 px-5 text-[13px] font-medium text-muted-foreground">Role</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-border">
             {users.map((user) => (
-              <tr key={user.id} className="hover:bg-muted/5 transition-colors">
-                <td className="px-6 py-4">
-                  <div className="font-medium">{user.name ?? "Unnamed"}</div>
-                  <div className="text-muted-foreground text-xs">{user.email}</div>
+              <tr key={user.id} className="transition-colors duration-150 ease-out hover:bg-raised/40">
+                <td className="px-5 py-3">
+                  <div className="font-medium text-foreground">{user.name ?? "Unnamed"}</div>
+                  <div className="text-[13px] text-muted-foreground">{user.email}</div>
                 </td>
-                <td className="px-6 py-4 text-muted-foreground">{user._count.posts}</td>
-                <td className="px-6 py-4 text-muted-foreground">
+                <td className="px-5 py-3 text-muted-foreground">{user._count.posts}</td>
+                <td className="px-5 py-3 text-muted-foreground">
                   {format(user.createdAt, "MMM d, yyyy")}
                 </td>
-                <td className="px-6 py-4">
+                <td className="px-5 py-3">
                   <form action={setRole} className="flex items-center gap-2">
                     <input type="hidden" name="userId" value={user.id} />
                     <select
                       name="role"
                       defaultValue={user.role}
                       aria-label={`Role for ${user.name ?? user.email}`}
-                      className="rounded-md border border-border/60 bg-background px-2 py-1 text-sm"
+                      className="field h-9 w-auto pr-8 text-sm"
                     >
                       {ROLES.map((r) => (
                         <option key={r} value={r}>
-                          {r}
+                          {r.charAt(0) + r.slice(1).toLowerCase()}
                         </option>
                       ))}
                     </select>
                     <button
                       type="submit"
-                      className="rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-muted transition-colors"
+                      className="btn btn-quiet btn-sm h-9"
                     >
                       Save
                     </button>

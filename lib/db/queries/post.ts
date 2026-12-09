@@ -1,5 +1,5 @@
 import prisma from "@/lib/db/prisma";
-import { unstable_cache } from "next/cache";
+import { cachedQuery } from "./cached";
 
 // All published-post reads share the "posts" cache tag. Mutations
 // (create/update/publish/delete) call revalidateTag("posts") to invalidate.
@@ -38,149 +38,141 @@ export function revivePosts<T extends PostDates>(posts: T[]): T[] {
   return posts.map(reviveDates);
 }
 
-const _getFeaturedPost = unstable_cache(
+const _getFeaturedPost = cachedQuery(
   async () => {
-    try {
-      return await prisma.post.findFirst({
-        where: { published: true, featured: true },
-        include: { author: { select: { name: true, image: true } }, category: true },
-        orderBy: { publishedAt: "desc" },
-      });
-    } catch {
-      return null;
-    }
+    return await prisma.post.findFirst({
+      where: { published: true, featured: true },
+      include: {
+        author: { select: { name: true, image: true } },
+        category: true,
+      },
+      orderBy: { publishedAt: "desc" },
+    });
   },
   ["featured-post"],
-  { tags: [POSTS_TAG], revalidate: REVALIDATE }
+  { tags: [POSTS_TAG], revalidate: REVALIDATE },
+  () => null,
 );
 export const getFeaturedPost = async () => revivePost(await _getFeaturedPost());
 
-const _getLatestPosts = unstable_cache(
-  async (limit = 10) => {
-    try {
-      return await prisma.post.findMany({
-        where: { published: true },
-        include: { author: { select: { name: true, image: true } }, category: true },
-        orderBy: { publishedAt: "desc" },
-        take: limit,
-      });
-    } catch {
-      return [];
-    }
+const _getLatestPosts = cachedQuery(
+  async (limit: number = 10) => {
+    return await prisma.post.findMany({
+      where: { published: true },
+      include: {
+        author: { select: { name: true, image: true } },
+        category: true,
+      },
+      orderBy: { publishedAt: "desc" },
+      take: limit,
+    });
   },
   ["latest-posts"],
-  { tags: [POSTS_TAG], revalidate: REVALIDATE }
+  { tags: [POSTS_TAG], revalidate: REVALIDATE },
+  () => [],
 );
 export const getLatestPosts = async (limit = 10) =>
   revivePosts(await _getLatestPosts(limit));
 
-const _getPublishedPosts = unstable_cache(
-  async ({ page = 1, perPage = 12 }: { page?: number; perPage?: number } = {}) => {
-    try {
-      const [posts, total] = await Promise.all([
-        prisma.post.findMany({
-          where: { published: true },
-          include: cardSelect,
-          orderBy: { publishedAt: "desc" },
-          skip: (page - 1) * perPage,
-          take: perPage,
-        }),
-        prisma.post.count({ where: { published: true } }),
-      ]);
-      return { posts, total, totalPages: Math.max(1, Math.ceil(total / perPage)) };
-    } catch {
-      return { posts: [], total: 0, totalPages: 1 };
-    }
+const _getPublishedPosts = cachedQuery(
+  async ({
+    page = 1,
+    perPage = 12,
+  }: { page?: number; perPage?: number } = {}) => {
+    const [posts, total] = await Promise.all([
+      prisma.post.findMany({
+        where: { published: true },
+        include: cardSelect,
+        orderBy: { publishedAt: "desc" },
+        skip: (page - 1) * perPage,
+        take: perPage,
+      }),
+      prisma.post.count({ where: { published: true } }),
+    ]);
+    return {
+      posts,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / perPage)),
+    };
   },
   ["published-posts"],
-  { tags: [POSTS_TAG], revalidate: REVALIDATE }
+  { tags: [POSTS_TAG], revalidate: REVALIDATE },
+  () => ({ posts: [], total: 0, totalPages: 1 }),
 );
 export const getPublishedPosts = async (
-  args: { page?: number; perPage?: number } = {}
+  args: { page?: number; perPage?: number } = {},
 ) => {
   const result = await _getPublishedPosts(args);
   return { ...result, posts: revivePosts(result.posts) };
 };
 
-const _getPostBySlug = unstable_cache(
+const _getPostBySlug = cachedQuery(
   async (slug: string) => {
-    try {
-      return await prisma.post.findUnique({
-        where: { slug, published: true },
-        include: {
-          author: { select: { id: true, name: true, image: true } },
-          category: true,
-          tags: true,
-        },
-      });
-    } catch {
-      return null;
-    }
+    return await prisma.post.findUnique({
+      where: { slug, published: true },
+      include: {
+        author: { select: { id: true, name: true, image: true } },
+        category: true,
+        tags: true,
+      },
+    });
   },
   ["post-by-slug"],
-  { tags: [POSTS_TAG], revalidate: REVALIDATE }
+  { tags: [POSTS_TAG], revalidate: REVALIDATE },
+  () => null,
 );
 export const getPostBySlug = async (slug: string) =>
   revivePost(await _getPostBySlug(slug));
 
-const _getPostsByCategory = unstable_cache(
+const _getPostsByCategory = cachedQuery(
   async (categorySlug: string) => {
-    try {
-      return await prisma.post.findMany({
-        where: { category: { slug: categorySlug }, published: true },
-        include: cardSelect,
-        orderBy: { publishedAt: "desc" },
-      });
-    } catch {
-      return [];
-    }
+    return await prisma.post.findMany({
+      where: { category: { slug: categorySlug }, published: true },
+      include: cardSelect,
+      orderBy: { publishedAt: "desc" },
+    });
   },
   ["posts-by-category"],
-  { tags: [POSTS_TAG], revalidate: REVALIDATE }
+  { tags: [POSTS_TAG], revalidate: REVALIDATE },
+  () => [],
 );
 export const getPostsByCategory = async (categorySlug: string) =>
   revivePosts(await _getPostsByCategory(categorySlug));
 
-const _getPostsByAuthor = unstable_cache(
+const _getPostsByAuthor = cachedQuery(
   async (authorId: string) => {
-    try {
-      return await prisma.post.findMany({
-        where: { authorId, published: true },
-        include: cardSelect,
-        orderBy: { publishedAt: "desc" },
-      });
-    } catch {
-      return [];
-    }
+    return await prisma.post.findMany({
+      where: { authorId, published: true },
+      include: cardSelect,
+      orderBy: { publishedAt: "desc" },
+    });
   },
   ["posts-by-author"],
-  { tags: [POSTS_TAG], revalidate: REVALIDATE }
+  { tags: [POSTS_TAG], revalidate: REVALIDATE },
+  () => [],
 );
 export const getPostsByAuthor = async (authorId: string) =>
   revivePosts(await _getPostsByAuthor(authorId));
 
-const _getRelatedPosts = unstable_cache(
-  async (postId: string, categoryId: string | null, limit = 3) => {
-    try {
-      return await prisma.post.findMany({
-        where: {
-          published: true,
-          id: { not: postId },
-          ...(categoryId ? { categoryId } : {}),
-        },
-        include: cardSelect,
-        orderBy: { publishedAt: "desc" },
-        take: limit,
-      });
-    } catch {
-      return [];
-    }
+const _getRelatedPosts = cachedQuery(
+  async (postId: string, categoryId: string | null, limit: number = 3) => {
+    return await prisma.post.findMany({
+      where: {
+        published: true,
+        id: { not: postId },
+        ...(categoryId ? { categoryId } : {}),
+      },
+      include: cardSelect,
+      orderBy: { publishedAt: "desc" },
+      take: limit,
+    });
   },
   ["related-posts"],
-  { tags: [POSTS_TAG], revalidate: REVALIDATE }
+  { tags: [POSTS_TAG], revalidate: REVALIDATE },
+  () => [],
 );
 export const getRelatedPosts = async (
   postId: string,
   categoryId: string | null,
-  limit = 3
+  limit = 3,
 ) => revivePosts(await _getRelatedPosts(postId, categoryId, limit));

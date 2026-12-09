@@ -2,7 +2,6 @@ import { auth } from "@/lib/auth/auth";
 import prisma from "@/lib/db/prisma";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FileText, Users, CheckCircle2, PencilLine } from "lucide-react";
 import { format } from "date-fns";
 
 export const dynamic = "force-dynamic";
@@ -18,23 +17,16 @@ export default async function DashboardPage() {
     return (
       <div className="space-y-8">
         <div>
-          <h1 className="text-3xl font-heading tracking-tight mb-2">
-            Welcome, {session?.user?.name}
-          </h1>
-          <p className="text-muted-foreground font-serif italic">
-            You&apos;re signed in as a reader.
-          </p>
+          <h1 className="mb-1 font-heading text-[32px] leading-tight">Overview</h1>
+          <p className="text-secondary-text">Signed in as {session?.user?.name} · Reader</p>
         </div>
-        <div className="rounded-xl border bg-muted/20 p-8 max-w-md">
-          <h2 className="text-lg font-heading font-semibold mb-2">Want to write?</h2>
-          <p className="text-sm text-muted-foreground font-serif mb-4">
-            To create and publish stories, you need Writer access. Contact an admin to have your role upgraded.
+        <div className="surface max-w-md p-6">
+          <h2 className="mb-2 font-heading text-xl">Want to write?</h2>
+          <p className="mb-5 text-secondary-text">
+            Creating and publishing stories needs Writer access. Ask an admin to upgrade your role.
           </p>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-          >
-            ← Back to reading
+          <Link href="/" className="btn btn-quiet btn-sm">
+            Back to reading
           </Link>
         </div>
       </div>
@@ -62,57 +54,51 @@ export default async function DashboardPage() {
     ]);
 
   const stats = [
-    { name: "Total Posts", value: total, icon: FileText },
-    { name: "Published", value: published, icon: CheckCircle2 },
-    { name: "Drafts", value: drafts, icon: PencilLine },
-    { name: "Subscribers", value: subscribers, icon: Users },
+    { name: "Total posts", value: total },
+    { name: "Published", value: published },
+    { name: "Drafts", value: drafts },
+    { name: "Subscribers", value: subscribers },
   ];
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-heading tracking-tight mb-2">
-          Welcome back, {session?.user?.name}
-        </h1>
-        <p className="text-muted-foreground font-serif italic">
-          Here is what&apos;s happening with your stories.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="mb-1 font-heading text-[32px] leading-tight">Overview</h1>
+          <p className="text-secondary-text">{isAdmin ? "All stories on the site" : "Your stories"}</p>
+        </div>
+        <Link href="/dashboard/editor/new" className="btn btn-primary btn-sm">
+          New post
+        </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((item) => (
-          <Card key={item.name}>
-            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                {item.name}
-              </CardTitle>
-              <item.icon className="w-4 h-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{item.value}</div>
-            </CardContent>
-          </Card>
+          <div key={item.name} className="surface rounded-xl p-5">
+            <dt className="mb-2 text-[13px] text-muted-foreground">{item.name}</dt>
+            <dd className="tabular font-heading text-[32px] leading-none">{item.value.toLocaleString("en-US")}</dd>
+          </div>
         ))}
-      </div>
+      </dl>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="font-heading">Recent Drafts</CardTitle>
+            <CardTitle className="font-heading text-lg">Recent drafts</CardTitle>
           </CardHeader>
           <CardContent>
             {recentDrafts.length > 0 ? (
-              <ul className="divide-y">
+              <ul className="divide-y divide-border">
                 {recentDrafts.map((post) => (
                   <li key={post.id}>
                     <Link
                       href={`/dashboard/editor/${post.id}`}
-                      className="flex items-center justify-between py-3 group"
+                      className="group flex h-11 items-center justify-between"
                     >
-                      <span className="font-medium group-hover:text-primary transition-colors line-clamp-1">
+                      <span className="line-clamp-1 text-foreground transition-colors duration-150 ease-out group-hover:text-primary">
                         {post.title}
                       </span>
-                      <span className="text-xs text-muted-foreground shrink-0 ml-4">
+                      <span className="tabular ml-4 shrink-0 text-[13px] text-muted-foreground">
                         {format(post.updatedAt, "MMM d")}
                       </span>
                     </Link>
@@ -120,32 +106,33 @@ export default async function DashboardPage() {
                 ))}
               </ul>
             ) : (
-              <div className="py-10 text-center border-2 border-dashed rounded-lg">
-                <p className="text-sm text-muted-foreground italic font-serif">
-                  No active drafts. Start a new story!
-                </p>
-              </div>
+              <p className="py-6 text-muted-foreground">
+                No drafts.{" "}
+                <Link href="/dashboard/editor/new" className="link">
+                  Start a new post
+                </Link>
+              </p>
             )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="font-heading">Recently Published</CardTitle>
+            <CardTitle className="font-heading text-lg">Recently published</CardTitle>
           </CardHeader>
           <CardContent>
             {recentPublished.length > 0 ? (
-              <ul className="divide-y">
+              <ul className="divide-y divide-border">
                 {recentPublished.map((post) => (
                   <li key={post.id}>
                     <Link
                       href={`/article/${post.slug}`}
-                      className="flex items-center justify-between py-3 group"
+                      className="group flex h-11 items-center justify-between"
                     >
-                      <span className="font-medium group-hover:text-primary transition-colors line-clamp-1">
+                      <span className="line-clamp-1 text-foreground transition-colors duration-150 ease-out group-hover:text-primary">
                         {post.title}
                       </span>
-                      <span className="text-xs text-muted-foreground shrink-0 ml-4">
+                      <span className="tabular ml-4 shrink-0 text-[13px] text-muted-foreground">
                         {post.publishedAt ? format(post.publishedAt, "MMM d") : ""}
                       </span>
                     </Link>
@@ -153,11 +140,7 @@ export default async function DashboardPage() {
                 ))}
               </ul>
             ) : (
-              <div className="py-10 text-center border-2 border-dashed rounded-lg">
-                <p className="text-sm text-muted-foreground italic font-serif">
-                  Articles will appear here once published.
-                </p>
-              </div>
+              <p className="py-6 text-muted-foreground">Published stories will show up here.</p>
             )}
           </CardContent>
         </Card>

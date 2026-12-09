@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { buttonVariants } from "@/components/ui/button";
 
 /**
  * Client-side auth indicator. Keeping the session check out of the server
@@ -12,17 +11,18 @@ import { buttonVariants } from "@/components/ui/button";
 export function AuthNavButton() {
   const { data: session, status } = useSession();
 
+  // Reserve the space so the nav doesn't shift when the session resolves
   if (status === "loading") {
-    return <div className="h-8 w-[4.5rem] rounded-md bg-muted/40 animate-pulse" aria-hidden="true" />;
+    return <div className="hidden h-9 w-[76px] sm:block" aria-hidden="true" />;
   }
 
   return session ? (
-    <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+    <Link href="/dashboard" className="nav-link hidden sm:inline">
       Dashboard
     </Link>
   ) : (
-    <Link href="/auth/signin" className={buttonVariants({ variant: "outline", size: "sm" })}>
-      Sign In
+    <Link href="/auth/signin" className="nav-link hidden sm:inline">
+      Sign in
     </Link>
   );
 }

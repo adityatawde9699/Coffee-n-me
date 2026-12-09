@@ -1,8 +1,7 @@
 import { searchPosts } from "@/lib/db/queries/search";
-import { ArticleCard } from "@/components/article/ArticleCard";
-import { InView } from "@/components/ui/InView";
+import { PostGrid } from "@/components/article/PostGrid";
+import { PageHeader, EmptyState } from "@/components/layout/PageHeader";
 import { SearchBar } from "@/components/layout/SearchBar";
-import { Coffee, Search as SearchIcon } from "lucide-react";
 import { Metadata } from "next";
 
 interface SearchPageProps {
@@ -26,50 +25,29 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const posts = query ? await searchPosts(query) : [];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
-      <header className="mb-12 animate-fade-in">
-        <div className="flex items-center gap-2 text-sm font-heading font-medium text-primary mb-4">
-          <SearchIcon className="w-4 h-4" />
-          <span className="tracking-widest uppercase">Search</span>
-        </div>
-        <h1 className="text-4xl md:text-5xl font-heading font-bold tracking-tight mb-6">
-          {query ? "Search results" : "Find a story"}
-        </h1>
-        <SearchBar defaultValue={query} className="max-w-md" />
+    <div className="page-wrap">
+      <PageHeader title={query ? "Search results" : "Search"}>
+        <SearchBar defaultValue={query} size="lg" className="max-w-md" />
         {query && (
-          <p className="mt-4 text-sm text-muted-foreground" role="status">
-            {posts.length} result{posts.length === 1 ? "" : "s"} for{" "}
-            <span className="font-medium text-foreground">&ldquo;{query}&rdquo;</span>
+          <p className="meta mt-4" role="status">
+            {posts.length} {posts.length === 1 ? "result" : "results"} for{" "}
+            <span className="text-foreground">&ldquo;{query}&rdquo;</span>
           </p>
         )}
-      </header>
+      </PageHeader>
 
-      {query && posts.length > 0 && (
-        <InView className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children">
-          {posts.map((post) => (
-            <ArticleCard key={post.id} post={post} />
-          ))}
-        </InView>
-      )}
+      {query && posts.length > 0 && <PostGrid posts={posts} />}
 
       {query && posts.length === 0 && (
-        <div className="py-24 text-center">
-          <div className="inline-flex flex-col items-center gap-4">
-            <Coffee className="w-12 h-12 text-primary/40 animate-float" />
-            <p className="text-muted-foreground italic font-serif text-lg">
-              No stories matched &ldquo;{query}&rdquo;.
-            </p>
-            <p className="text-sm text-muted-foreground/60">
-              Try a different keyword or browse the archive.
-            </p>
-          </div>
-        </div>
+        <EmptyState
+          title={`No stories match “${query}”`}
+          body="Try a different word, or browse the archive."
+          action={{ href: "/archive", label: "Browse the archive" }}
+        />
       )}
 
       {!query && (
-        <p className="text-muted-foreground font-serif italic">
-          Type a keyword above to search titles, excerpts, and article text.
-        </p>
+        <p className="text-secondary-text">Searches titles, excerpts and the full text of every story.</p>
       )}
     </div>
   );

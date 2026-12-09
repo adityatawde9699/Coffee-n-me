@@ -23,40 +23,39 @@ export function NewsletterForm() {
   }
 
   return (
-    <div className="flex flex-col w-full md:w-auto gap-2">
-      <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row w-full md:w-auto gap-3">
+    <div className="flex w-full flex-col gap-3 md:w-auto">
+      <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3 sm:flex-row md:w-auto">
+        <label htmlFor="newsletter-email" className="sr-only">
+          Email address
+        </label>
         <input
+          id="newsletter-email"
           type="email"
           required
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="your@email.com"
+          placeholder="you@example.com"
           disabled={isPending}
-          className="flex-1 md:w-72 px-5 py-3 rounded-full bg-background/50 border border-border/50 text-sm font-heading placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/30 transition-all duration-300 disabled:opacity-60"
+          aria-describedby={message ? "newsletter-status" : undefined}
+          className="field disabled:opacity-60 sm:flex-1 md:w-72"
         />
-        <button
-          type="submit"
-          disabled={isPending}
-          className="px-6 py-3 rounded-full bg-primary text-primary-foreground font-heading font-medium text-sm hover:opacity-90 transition-all duration-300 shadow-lg shadow-primary/20 whitespace-nowrap disabled:opacity-60 inline-flex items-center justify-center gap-2"
-        >
+        <button type="submit" disabled={isPending} className="btn btn-primary">
           {isPending ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : succeeded ? (
-            <Check className="w-4 h-4" />
+            <Check className="h-4 w-4" aria-hidden="true" />
           ) : null}
           Subscribe
         </button>
       </form>
-      {message && (
-        <p
-          className={`text-sm font-heading px-2 ${
-            succeeded ? "text-primary" : "text-destructive"
-          }`}
-          role="status"
-        >
-          {message}
-        </p>
-      )}
+      <p
+        id="newsletter-status"
+        role="status"
+        className={`min-h-5 font-sans text-sm ${succeeded ? "text-positive" : "text-destructive"}`}
+      >
+        {message}
+      </p>
     </div>
   );
 }

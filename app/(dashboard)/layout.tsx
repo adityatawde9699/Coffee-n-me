@@ -15,7 +15,7 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-screen bg-background font-sans text-[15px] leading-normal">
       {/* Desktop sidebar — hidden on mobile */}
       <div className="hidden md:flex">
         <Sidebar role={session.user.role} userName={session.user.name} />
@@ -26,8 +26,8 @@ export default async function DashboardLayout({
         <MobileDashboardNav role={session.user.role} userName={session.user.name} />
       </div>
 
-      <main className="flex-1 overflow-y-auto md:p-8 p-4 pt-20 md:pt-8">
-        <div className="mx-auto max-w-5xl">
+      <main className="flex-1 overflow-y-auto px-5 pb-12 pt-20 md:px-8 md:pt-10">
+        <div className="mx-auto max-w-6xl">
           {children}
         </div>
       </main>
