@@ -1,43 +1,34 @@
 import prisma from "@/lib/db/prisma";
-import { unstable_cache } from "next/cache";
+import { cachedQuery } from "./cached";
 
-export const getCategories = unstable_cache(
+export const getCategories = cachedQuery(
   async () => {
-    try {
-      return await prisma.category.findMany({ orderBy: { name: "asc" } });
-    } catch {
-      return [];
-    }
+    return await prisma.category.findMany({ orderBy: { name: "asc" } });
   },
   ["categories"],
-  { tags: ["categories"], revalidate: 600 }
+  { tags: ["categories"], revalidate: 600 },
+  () => [],
 );
 
-export const getCategoriesWithPostCount = unstable_cache(
+export const getCategoriesWithPostCount = cachedQuery(
   async () => {
-    try {
-      return await prisma.category.findMany({
-        orderBy: { name: "asc" },
-        include: {
-          _count: { select: { posts: { where: { published: true } } } },
-        },
-      });
-    } catch {
-      return [];
-    }
+    return await prisma.category.findMany({
+      orderBy: { name: "asc" },
+      include: {
+        _count: { select: { posts: { where: { published: true } } } },
+      },
+    });
   },
   ["categories-with-count"],
-  { tags: ["categories", "posts"], revalidate: 300 }
+  { tags: ["categories", "posts"], revalidate: 300 },
+  () => [],
 );
 
-export const getCategoryBySlug = unstable_cache(
+export const getCategoryBySlug = cachedQuery(
   async (slug: string) => {
-    try {
-      return await prisma.category.findUnique({ where: { slug } });
-    } catch {
-      return null;
-    }
+    return await prisma.category.findUnique({ where: { slug } });
   },
   ["category-by-slug"],
-  { tags: ["categories"], revalidate: 600 }
+  { tags: ["categories"], revalidate: 600 },
+  () => null,
 );

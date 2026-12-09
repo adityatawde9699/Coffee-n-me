@@ -1,17 +1,14 @@
 import prisma from "@/lib/db/prisma";
-import { unstable_cache } from "next/cache";
+import { cachedQuery } from "./cached";
 
-export const getUserById = unstable_cache(
+export const getUserById = cachedQuery(
   async (id: string) => {
-    try {
-      return await prisma.user.findUnique({
-        where: { id },
-        select: { id: true, name: true, image: true },
-      });
-    } catch {
-      return null;
-    }
+    return await prisma.user.findUnique({
+      where: { id },
+      select: { id: true, name: true, image: true },
+    });
   },
   ["user-by-id"],
-  { tags: ["users"], revalidate: 600 }
+  { tags: ["users"], revalidate: 600 },
+  () => null,
 );
