@@ -66,37 +66,49 @@ model VerificationToken {
 }
 
 model Post {
-  id          String   @id @default(uuid())
-  title       String
-  slug        String   @unique
-  content     String   @db.Text
-  excerpt     String?  @db.Text
-  published   Boolean  @default(false)
-  featured    Boolean  @default(false)
-  
-  authorId    String
-  author      User     @relation(fields: [authorId], references: [id])
-  
-  categoryId  String?
-  category    Category? @relation(fields: [categoryId], references: [id])
-  
-  tags        Tag[]
-  
-  readingTime Int?     @default(0)
+  id        String  @id @default(uuid())
+  title     String
+  slug      String  @unique
+  content   String  @db.Text
+  excerpt   String? @db.Text
+  published Boolean @default(false)
+  featured  Boolean @default(false)
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id])
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id])
+
+  tags Tag[]
+
+  readingTime Int?    @default(0)
   mainImage   String?
-  
-  publishedAt DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+
+  publishedAt      DateTime?
+  /// Set when the story was emailed to subscribers, so it's sent at most once.
+  newsletterSentAt DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   @@index([slug])
   @@index([authorId])
 }
 
 model Subscriber {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  createdAt DateTime @default(now())
+  id                 String    @id @default(uuid())
+  email              String    @unique
+  /// Secret used in confirm and unsubscribe links. Rotated on re-subscribe.
+  token              String    @unique
+  /// Null until the address owner clicks the confirmation link. Only
+  /// confirmed, not-unsubscribed subscribers are ever emailed stories.
+  confirmedAt        DateTime?
+  unsubscribedAt     DateTime?
+  /// When the last confirmation email went out; limits resends to one address.
+  confirmationSentAt DateTime?
+  createdAt          DateTime  @default(now())
+
+  @@index([confirmedAt, unsubscribedAt])
 }
 
 model Category {

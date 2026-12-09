@@ -38,7 +38,7 @@ export default async function DashboardPage() {
       prisma.post.count({ where: authorScope }),
       prisma.post.count({ where: { ...authorScope, published: true } }),
       prisma.post.count({ where: { ...authorScope, published: false } }),
-      prisma.subscriber.count(),
+      prisma.subscriber.count({ where: { confirmedAt: { not: null }, unsubscribedAt: null } }),
       prisma.post.findMany({
         where: { ...authorScope, published: false },
         orderBy: { updatedAt: "desc" },
