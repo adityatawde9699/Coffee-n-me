@@ -67,13 +67,13 @@ export default async function HomePage() {
       </section>
 
       {/* Newsletter */}
-      <section aria-labelledby="newsletter-heading" className="page-wrap mt-24 sm:mt-32">
+      <section id="newsletter" aria-labelledby="newsletter-heading" className="page-wrap mt-24 scroll-mt-24 sm:mt-32">
         <div className="surface grid items-center gap-8 p-8 sm:p-12 md:grid-cols-[1fr_auto] md:gap-16">
           <div className="max-w-md">
             <h2 id="newsletter-heading" className="mb-3 text-[28px] leading-tight sm:text-[32px]">
               New stories by email
             </h2>
-            <p className="text-secondary-text">Get the latest stories in your inbox. No spam, just good reads.</p>
+            <p className="text-secondary-text">One email when a new story is published. Nothing else, and you can unsubscribe any time.</p>
           </div>
           <NewsletterForm />
         </div>

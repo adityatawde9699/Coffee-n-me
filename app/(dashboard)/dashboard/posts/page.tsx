@@ -8,6 +8,7 @@ import { format } from "date-fns";
 import { createDraft, deletePost } from "@/lib/actions/post";
 import { cn } from "@/lib/utils";
 import { DeletePostButton } from "@/components/dashboard/DeletePostButton";
+import { EmailStoryButton } from "@/components/dashboard/EmailStoryButton";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +19,15 @@ export default async function PostsPage() {
     redirect("/api/auth/signin");
   }
 
+  const isAdmin = session.user.role === "ADMIN";
+
+  // Confirmed, still-subscribed readers: the people a story email reaches.
+  const subscriberCount = isAdmin
+    ? await prisma.subscriber.count({ where: { confirmedAt: { not: null }, unsubscribedAt: null } })
+    : 0;
+
   const posts = await prisma.post.findMany({
-    where: session.user.role === "ADMIN" ? {} : { authorId: session.user.id },
+    where: isAdmin ? {} : { authorId: session.user.id },
     include: {
       author: {
         select: { name: true }
@@ -109,6 +117,14 @@ export default async function PostsPage() {
                     >
                       <Edit2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                     </Link>
+                    {isAdmin && post.published && (
+                      <EmailStoryButton
+                        postId={post.id}
+                        title={post.title}
+                        sentAt={post.newsletterSentAt?.toISOString() ?? null}
+                        subscriberCount={subscriberCount}
+                      />
+                    )}
                     <form action={handleDelete}>
                       <input type="hidden" name="id" value={post.id} />
                       <DeletePostButton title={post.title} />

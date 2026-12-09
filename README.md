@@ -9,7 +9,7 @@ Built with **Next.js 15 (App Router)**, **Auth.js v5**, **Prisma 7 + Neon Postgr
 ## Features
 
 - **Public reader** — landing page, paginated archive, article view, category/tag/author pages, full-text search
-- **Auth** — GitHub + Google OAuth (Auth.js v5, database sessions)
+- **Auth** — GitHub + Google OAuth (Auth.js v5, JWT sessions; roles re-checked against the database every minute)
 - **Writer dashboard** — draft management, rich TipTap editor with Cloudinary image upload, reading-time estimation
 - **Admin** — category management, user role management, settings
 - **SEO** — per-article dynamic OG images, canonical URLs, Article/Breadcrumb/Person JSON-LD, sitemap + robots
@@ -29,7 +29,7 @@ Browser ──▶ Next.js App Router (Vercel)
               ├─ Dashboard ───── Dynamic (per-user, auth() gated)
               │     └─ Server Actions (lib/actions) ─▶ Prisma ─▶ Neon
               │
-              ├─ Auth.js v5 ──── /api/auth/* + PrismaAdapter (DB sessions)
+              ├─ Auth.js v5 ──── /api/auth/* + PrismaAdapter (JWT sessions)
               ├─ Upload ──────── /api/upload (signed Cloudinary)
               └─ Health ──────── /api/health (DB ping)
 ```
@@ -95,6 +95,7 @@ npm run dev                 # http://localhost:3000
 - [ ] `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` — real values, callback registered
 - [ ] `AUTH_GOOGLE_ID` (`.apps.googleusercontent.com`) / `AUTH_GOOGLE_SECRET` — real, callback registered
 - [ ] `CLOUDINARY_*` + `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` set and matching
+- [ ] `RESEND_API_KEY` + `NEWSLETTER_FROM` set (see "Newsletter" below); without them signups are paused
 - [ ] `prisma migrate deploy` run against production DB
 - [ ] First admin promoted: set a user's `role` to `ADMIN` (`npx prisma studio`)
 - [ ] `GET /api/health` returns `200 {"status":"ok"}`
@@ -102,11 +103,29 @@ npm run dev                 # http://localhost:3000
 
 ---
 
+## Newsletter
+
+Double opt-in through [Resend](https://resend.com):
+
+1. A reader signs up → stored **unconfirmed** → confirmation email.
+2. They click **Confirm** on `/newsletter/confirm` (a button, not the link itself, so mail scanners that open links can't confirm for them).
+3. An admin emails a published story from **Dashboard → My posts** (envelope icon). Each story goes out once, to confirmed subscribers only.
+
+Every story email has an unsubscribe link (`/newsletter/unsubscribe`) and RFC 8058 one-click headers, so Gmail and Apple Mail show their own unsubscribe button (`POST /api/newsletter/unsubscribe`).
+
+Setup:
+
+- Create a Resend account, **verify your sending domain**, and create an API key.
+- Set `RESEND_API_KEY` and `NEWSLETTER_FROM`, e.g. `Coffee'n me <stories@yourdomain.com>`; the address must be on the verified domain.
+- Without them: production shows "signups are paused"; development prints the confirmation link to the server console so you can test the flow.
+- Resend's free tier allows 100 emails/day. Sending is batched 100 per request.
+- Subscribers who signed up before double opt-in stay unconfirmed and are never emailed until they sign up again.
+
 ## Security & monitoring
 
 - Rich-text HTML is sanitized server-side (`lib/sanitize.ts`) on write and render.
 - Security headers are set in `next.config.ts`. A nonce-based CSP is a recommended follow-up.
-- Errors funnel through `lib/monitoring.ts` (console + PostHog) — swap in Sentry there.
+- Server errors are reported to PostHog error tracking (`instrumentation.ts` → `lib/monitoring/server.ts`); browser errors via `lib/monitoring.ts`.
 - Env config is validated at startup via `instrumentation.ts` → `lib/env.ts`.
 
 ---

@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
 
   // Rate limit: 20 uploads per minute per IP
   const ip = getClientIp(req);
-  const rl = rateLimit(ip, { limit: 20, windowMs: 60_000 });
+  const rl = rateLimit(`upload:${ip}`, { limit: 20, windowMs: 60_000 });
   if (!rl.success) {
     return NextResponse.json(
       { error: "Too many requests. Please wait before uploading again." },

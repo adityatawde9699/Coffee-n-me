@@ -13,12 +13,21 @@ export const db = {
     findUnique: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
+    updateMany: vi.fn(),
     delete: vi.fn(),
   },
   category: { findFirst: vi.fn(), create: vi.fn(), delete: vi.fn() },
   tag: { findFirst: vi.fn(), create: vi.fn(), delete: vi.fn() },
   user: { update: vi.fn() },
-  subscriber: { findUnique: vi.fn(), create: vi.fn() },
+  subscriber: {
+    findUnique: vi.fn(),
+    findMany: vi.fn(),
+    create: vi.fn(),
+    upsert: vi.fn(),
+    update: vi.fn(),
+    updateMany: vi.fn(),
+    count: vi.fn(),
+  },
 };
 
 export function resetDb() {

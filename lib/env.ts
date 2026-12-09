@@ -16,6 +16,8 @@ const RECOMMENDED = [
   "CLOUDINARY_CLOUD_NAME",
   "CLOUDINARY_API_KEY",
   "CLOUDINARY_API_SECRET",
+  "RESEND_API_KEY",
+  "NEWSLETTER_FROM",
 ] as const;
 
 const isPlaceholder = (v: string | undefined) =>

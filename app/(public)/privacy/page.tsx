@@ -28,8 +28,9 @@ export default function PrivacyPage() {
           </p>
           <p>
             <strong>Newsletter.</strong> If you subscribe, we store your email address
-            for the sole purpose of sending you new stories. Unsubscribe any time by
-            contacting us.
+            for the sole purpose of sending you new stories. Nothing is sent until you
+            click the link in the confirmation email, and every email has a link to
+            unsubscribe in one click. Emails are delivered through Resend.
           </p>
           <p>
             <strong>Analytics.</strong> We use PostHog to understand how readers use the
