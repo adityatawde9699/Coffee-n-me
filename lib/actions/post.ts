@@ -7,6 +7,7 @@ import { estimateReadingTime } from "@/lib/utils/reading-time";
 import { sanitizeArticleHtml } from "@/lib/sanitize";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { Prisma } from "@prisma/client";
+import { notifyIndexNow } from "@/lib/seo/indexnow";
 
 /** Signed in as a WRITER or ADMIN. Readers can't create or change posts. */
 async function requireWriter() {
@@ -143,11 +144,19 @@ export async function savePost(
   // A slug change leaves the old URL cached too.
   if (existing.slug !== post.slug) revalidatePath(`/article/${existing.slug}`);
   revalidatePost(post.slug);
+
+  // Tell search engines about live changes; drafts stay private. A renamed
+  // live story also reports its old URL, which now 404s.
+  if (post.published) {
+    const paths = ["/", `/article/${post.slug}`];
+    if (existing.published && existing.slug !== post.slug) paths.push(`/article/${existing.slug}`);
+    notifyIndexNow(paths);
+  }
   return post;
 }
 
 export async function unpublishPost(id: string) {
-  await requirePostAccess(id);
+  const { post: existing } = await requirePostAccess(id);
 
   const post = await prisma.post.update({
     where: { id },
@@ -155,6 +164,8 @@ export async function unpublishPost(id: string) {
   });
 
   revalidatePost(post.slug);
+  // The article URL now 404s; let search engines drop it.
+  if (existing.published) notifyIndexNow(["/", `/article/${post.slug}`]);
   return post;
 }
 
@@ -164,6 +175,7 @@ export async function deletePost(id: string) {
   await prisma.post.delete({ where: { id } });
 
   revalidatePost(post.slug);
+  if (post.published) notifyIndexNow(["/", `/article/${post.slug}`]);
 }
 
 export async function setPostFeatured(id: string, featured: boolean) {

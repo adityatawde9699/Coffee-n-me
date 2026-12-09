@@ -21,6 +21,8 @@ const RECOMMENDED = [
   // Search Console / Bing Webmaster ownership (app/layout.tsx)
   "NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION",
   "NEXT_PUBLIC_BING_SITE_VERIFICATION",
+  // IndexNow key: pings Bing when a story is published (lib/seo/indexnow.ts)
+  "INDEXNOW_KEY",
 ] as const;
 
 const isPlaceholder = (v: string | undefined) =>

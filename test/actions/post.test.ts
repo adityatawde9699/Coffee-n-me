@@ -8,6 +8,8 @@ const auth = vi.fn();
 vi.mock("@/lib/auth/auth", () => ({ auth: () => auth() }));
 vi.mock("@/lib/db/prisma", () => ({ default: db }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
+const notifyIndexNow = vi.fn();
+vi.mock("@/lib/seo/indexnow", () => ({ notifyIndexNow: (paths: string[]) => notifyIndexNow(paths) }));
 
 const actions = await import("@/lib/actions/post");
 
@@ -24,6 +26,7 @@ const owned = (authorId: string, extra: object = {}) => ({
 beforeEach(() => {
   resetDb();
   auth.mockReset();
+  notifyIndexNow.mockReset();
   db.post.update.mockImplementation(async ({ data }) => ({ id: POST_ID, slug: "a-post", ...data }));
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -248,5 +251,55 @@ describe("savePost — atomic save and publish", () => {
     await actions.savePost(POST_ID, { slug: "new-slug" });
     expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/article/old-slug");
     expect(vi.mocked(revalidatePath)).toHaveBeenCalledWith("/article/new-slug");
+  });
+});
+
+describe("search engine notifications (IndexNow)", () => {
+  it("announces a story when it is published", async () => {
+    auth.mockResolvedValue(session("WRITER", "w1"));
+    db.post.findUnique.mockResolvedValue(owned("w1"));
+    await actions.savePost(POST_ID, { title: "Hello" }, undefined, { publish: true });
+    expect(notifyIndexNow).toHaveBeenCalledWith(["/", "/article/a-post"]);
+  });
+
+  it("says nothing about drafts", async () => {
+    auth.mockResolvedValue(session("WRITER", "w1"));
+    db.post.findUnique.mockResolvedValue(owned("w1"));
+    db.post.update.mockResolvedValue({ id: POST_ID, slug: "a-post", published: false });
+    await actions.savePost(POST_ID, { title: "Draft" });
+    expect(notifyIndexNow).not.toHaveBeenCalled();
+  });
+
+  it("announces edits to a live story, and its old URL when renamed", async () => {
+    auth.mockResolvedValue(session("WRITER", "w1"));
+    db.post.findUnique.mockResolvedValue(owned("w1", { published: true, slug: "old-slug" }));
+    db.post.update.mockResolvedValue({ id: POST_ID, slug: "new-slug", published: true });
+    await actions.savePost(POST_ID, { slug: "new-slug" });
+    expect(notifyIndexNow).toHaveBeenCalledWith(["/", "/article/new-slug", "/article/old-slug"]);
+  });
+
+  it("doesn't announce a renamed draft's old URL when it is first published", async () => {
+    auth.mockResolvedValue(session("WRITER", "w1"));
+    db.post.findUnique.mockResolvedValue(owned("w1", { slug: "draft-slug" }));
+    db.post.update.mockResolvedValue({ id: POST_ID, slug: "final-slug", published: true });
+    await actions.savePost(POST_ID, { slug: "final-slug" }, undefined, { publish: true });
+    expect(notifyIndexNow).toHaveBeenCalledWith(["/", "/article/final-slug"]);
+  });
+
+  it("announces a live story being unpublished or deleted, so it is dropped", async () => {
+    auth.mockResolvedValue(session("WRITER", "w1"));
+    db.post.findUnique.mockResolvedValue(owned("w1", { published: true }));
+    await actions.unpublishPost(POST_ID);
+    expect(notifyIndexNow).toHaveBeenLastCalledWith(["/", "/article/a-post"]);
+    await actions.deletePost(POST_ID);
+    expect(notifyIndexNow).toHaveBeenCalledTimes(2);
+  });
+
+  it("stays quiet when a draft is unpublished or deleted", async () => {
+    auth.mockResolvedValue(session("WRITER", "w1"));
+    db.post.findUnique.mockResolvedValue(owned("w1"));
+    await actions.unpublishPost(POST_ID);
+    await actions.deletePost(POST_ID);
+    expect(notifyIndexNow).not.toHaveBeenCalled();
   });
 });
