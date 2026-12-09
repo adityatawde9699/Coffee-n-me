@@ -18,6 +18,9 @@ const RECOMMENDED = [
   "CLOUDINARY_API_SECRET",
   "RESEND_API_KEY",
   "NEWSLETTER_FROM",
+  // Search Console / Bing Webmaster ownership (app/layout.tsx)
+  "NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION",
+  "NEXT_PUBLIC_BING_SITE_VERIFICATION",
 ] as const;
 
 const isPlaceholder = (v: string | undefined) =>
