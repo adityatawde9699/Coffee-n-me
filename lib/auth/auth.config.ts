@@ -16,14 +16,14 @@ export const authConfig = {
       if (user) {
         token.id = user.id;
         token.role = user.role;
+        token.roleCheckedAt = Date.now();
       }
       return token;
     },
     session({ session, token }) {
       if (session.user && token.sub) {
         session.user.id = token.sub;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        session.user.role = (token.role as any) || "READER";
+        session.user.role = token.role ?? "READER";
       }
       return session;
     },

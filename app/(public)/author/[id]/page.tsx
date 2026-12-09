@@ -1,11 +1,12 @@
 import { getPostsByAuthor } from "@/lib/db/queries/post";
 import { getUserById } from "@/lib/db/queries/user";
 import { notFound } from "next/navigation";
-import { ArticleCard } from "@/components/article/ArticleCard";
-import { InView } from "@/components/ui/InView";
+import { PostGrid } from "@/components/article/PostGrid";
+import { EmptyState } from "@/components/layout/PageHeader";
 import { absoluteUrl } from "@/lib/site";
 import { Metadata } from "next";
 import Image from "next/image";
+import { toJsonLd } from "@/lib/seo/json-ld";
 
 interface AuthorPageProps {
   params: Promise<{
@@ -48,45 +49,40 @@ export default async function AuthorPage({ params }: AuthorPageProps) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20">
+    <div className="page-wrap">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(profileJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLd(profileJsonLd) }}
       />
-      <header className="mb-16 border-b pb-8 flex items-center gap-6">
-        {author.image && (
-          <div className="relative w-24 h-24">
-            <Image
-              src={author.image}
-              alt={author.name ?? "Author"}
-              fill
-              sizes="96px"
-              className="rounded-full border shadow-sm object-cover"
-            />
-          </div>
+      <header className="mb-12 flex items-center gap-6 border-b border-border pb-10 pt-14 sm:pb-12 sm:pt-20">
+        {author.image ? (
+          <Image
+            src={author.image}
+            alt=""
+            width={80}
+            height={80}
+            className="h-20 w-20 shrink-0 rounded-full bg-raised object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-raised font-heading text-3xl text-secondary-text"
+          >
+            {(author.name ?? "?").charAt(0)}
+          </span>
         )}
         <div>
-          <h1 className="text-4xl md:text-5xl font-heading tracking-tight mb-2">
-            {author.name}
-          </h1>
-          <p className="text-muted-foreground italic font-serif text-lg">
-            Contributing writer at Coffee&apos;n me.
+          <h1 className="mb-1 text-[36px] leading-tight tracking-[-0.02em] sm:text-5xl">{author.name}</h1>
+          <p className="meta">
+            Writer at Coffee&apos;n me · {posts.length} {posts.length === 1 ? "story" : "stories"}
           </p>
         </div>
       </header>
 
-      <InView className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children">
-        {posts.map((post) => (
-          <ArticleCard key={post.id} post={post} />
-        ))}
-      </InView>
-
-      {posts.length === 0 && (
-        <div className="py-20 text-center">
-          <p className="text-muted-foreground italic font-serif text-lg">
-            This author hasn&apos;t published any articles yet.
-          </p>
-        </div>
+      {posts.length > 0 ? (
+        <PostGrid posts={posts} />
+      ) : (
+        <EmptyState title="No published stories yet" />
       )}
     </div>
   );

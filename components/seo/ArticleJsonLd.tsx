@@ -1,4 +1,5 @@
 import { absoluteUrl, siteConfig } from "@/lib/site";
+import { toJsonLd } from "@/lib/seo/json-ld";
 
 interface ArticleJsonLdProps {
   post: {
@@ -52,7 +53,7 @@ export function ArticleJsonLd({ post }: ArticleJsonLdProps) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
     />
   );
 }
