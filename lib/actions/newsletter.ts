@@ -3,6 +3,7 @@
 import prisma from "@/lib/db/prisma";
 import { rateLimit } from "@/lib/utils/rate-limit";
 import { headers } from "next/headers";
+import { reportServerError } from "@/lib/monitoring/server";
 
 export type SubscribeResult = {
   success: boolean;
@@ -45,7 +46,8 @@ export async function subscribeToNewsletter(
 
     await prisma.subscriber.create({ data: { email: normalized } });
     return { success: true, message: "Welcome aboard! Fresh stories, coming up." };
-  } catch {
+  } catch (error) {
+    reportServerError(error, { action: "subscribeToNewsletter" });
     return {
       success: false,
       message: "Something went wrong. Please try again later.",

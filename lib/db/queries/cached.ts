@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { reportError } from "@/lib/monitoring";
+import { reportServerError } from "@/lib/monitoring/server";
 
 /**
  * unstable_cache with a fallback that is NOT cached.
@@ -7,7 +7,7 @@ import { reportError } from "@/lib/monitoring";
  * The query itself runs inside the cache and is allowed to throw; a throw is
  * never stored, so a database blip can't pin an empty page (or a 404 for a
  * real article) in the data cache until it revalidates. The wrapper catches
- * outside the cache, reports the error, and returns the fallback for this
+ * outside the cache, reports the error (lib/monitoring/server.ts), and returns the fallback for this
  * request only — which also keeps builds without a database working.
  */
 export function cachedQuery<A extends unknown[], R>(
@@ -21,7 +21,7 @@ export function cachedQuery<A extends unknown[], R>(
     try {
       return await cached(...args);
     } catch (error) {
-      reportError(error, { query: keyParts[0] });
+      reportServerError(error, { query: keyParts[0] });
       return fallback();
     }
   };
