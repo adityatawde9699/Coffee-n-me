@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/auth";
 import cloudinary from "@/lib/media/cloudinary";
 import { rateLimit, getClientIp } from "@/lib/utils/rate-limit";
+import { reportServerError } from "@/lib/monitoring/server";
 
 export async function POST(req: NextRequest) {
   const session = await auth();
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
       apiKey: process.env.CLOUDINARY_API_KEY,
     });
   } catch (error) {
-    console.error("Signature generation error:", error);
+    reportServerError(error, { route: "/api/upload", step: "sign" });
     return NextResponse.json({ error: "Failed to generate signature" }, { status: 500 });
   }
 }

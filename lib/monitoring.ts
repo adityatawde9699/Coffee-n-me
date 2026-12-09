@@ -1,7 +1,10 @@
 /**
- * Central error reporting sink. Today it logs to the console and forwards to
- * PostHog on the client; swap/extend with Sentry, Logtail, etc. in one place.
- * Safe to call from both server and client (error boundaries).
+ * Browser error reporting, used by the error boundaries: logs to the console
+ * and forwards to PostHog.
+ *
+ * Server code should use `reportServerError` from `@/lib/monitoring/server`,
+ * which sends to PostHog from Node. Uncaught server errors are reported
+ * automatically by `onRequestError` in instrumentation.ts.
  */
 export function reportError(
   error: unknown,
