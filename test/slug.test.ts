@@ -14,8 +14,13 @@ describe("slugify", () => {
     expect(slugify("  --Coffee   Brews-- ")).toBe("coffee-brews");
   });
 
-  it("drops accented/non-ascii characters", () => {
-    expect(slugify("Café Latté")).toBe("caf-latt");
+  it("transliterates accented letters", () => {
+    expect(slugify("Café Latté")).toBe("cafe-latte");
+    expect(slugify("Crème brûlée")).toBe("creme-brulee");
+  });
+
+  it("drops characters with no ASCII form", () => {
+    expect(slugify("Tea 茶 time")).toBe("tea-time");
   });
 
   it("returns empty string for symbol-only input", () => {
