@@ -7,11 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  updatePost,
-  publishPost,
+  savePost,
   unpublishPost,
   setPostFeatured,
-  updatePostTags,
   deletePost,
 } from "@/lib/actions/post";
 import { useRouter } from "next/navigation";
@@ -127,19 +125,21 @@ export function EditorInterface({ post }: EditorInterfaceProps) {
       .catch(() => {});
   }, []);
 
+  /** The editable fields as the server expects them. */
+  const fields = () => ({
+    title,
+    content,
+    excerpt,
+    slug,
+    categoryId: categoryId || null,
+    mainImage: mainImage || null,
+  });
+
   const handleSave = () => {
     setStatusMsg(null);
     startTransition(async () => {
       try {
-        await updatePost(post.id, {
-          title,
-          content,
-          excerpt,
-          slug,
-          categoryId: categoryId || null,
-          mainImage: mainImage || null,
-        });
-        await updatePostTags(post.id, selectedTagIds);
+        await savePost(post.id, fields(), selectedTagIds);
         setStatusMsg("Saved!");
         router.refresh();
       } catch (e: unknown) {
@@ -153,16 +153,7 @@ export function EditorInterface({ post }: EditorInterfaceProps) {
     setStatusMsg(null);
     startTransition(async () => {
       try {
-        await updatePost(post.id, {
-          title,
-          content,
-          excerpt,
-          slug,
-          categoryId: categoryId || null,
-          mainImage: mainImage || null,
-        });
-        await updatePostTags(post.id, selectedTagIds);
-        await publishPost(post.id);
+        await savePost(post.id, fields(), selectedTagIds, { publish: true });
         setPublished(true);
         router.push(`/article/${slug}`);
       } catch (e: unknown) {
